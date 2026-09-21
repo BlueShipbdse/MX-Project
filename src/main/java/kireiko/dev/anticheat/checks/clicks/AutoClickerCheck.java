@@ -248,7 +248,7 @@ public final class AutoClickerCheck implements PacketCheckHandler {
                 double min = Statistics.getMin(jiff);
                 double max = Statistics.getMax(jiff);
                 profile.debug("&7Auto Clicker Entropy: (" + min + ", " + max + ")" + ", Entropy: (" + jiff + ") => Initial Entropy Size: " + shannonStack.size() + ". Query? " + entropyQuery);
-                if (min < 0.1 && max < 0.15) {
+                if (min < 0.04 && max < 0.06) {
                     if (!entropyQuery) {
                         entropyQuery = true;
                     } else {
