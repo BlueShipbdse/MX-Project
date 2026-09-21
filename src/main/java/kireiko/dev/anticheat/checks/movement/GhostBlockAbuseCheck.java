@@ -62,7 +62,7 @@ public class GhostBlockAbuseCheck implements PacketCheckHandler {
                             final Location l = to.clone();
                             l.setWorld(profile.getPlayer().getWorld());
                             this.buffLoc = l;
-                        } else {
+                        } else if (buffLoc != null){
                             if (this.buffLoc.getWorld().equals(profile.getPlayer().getWorld())
                             ) {
                                 if (this.buffLoc.getY() <= to.getY() + 1.0) {
