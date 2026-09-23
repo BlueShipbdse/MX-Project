@@ -112,19 +112,21 @@ public final class Statistics {
             return 0.0;
         }
 
-        final double efficiencyFirst = count * (count + 1.0) / ((count - 1.0) * (count - 2.0) * (count - 3.0));
-        final double efficiencySecond = 3.0 * Math.pow(count - 1.0, 2.0) / ((count - 2.0) * (count - 3.0));
+        final double firstEstimator = count * (count + 1.0) / ((count - 1.0) * (count - 2.0) * (count - 3.0));
+        final double secondEstimator = 3.0 * Math.pow(count - 1.0, 2.0) / ((count - 2.0) * (count - 3.0));
         final double average = sum / count;
 
         double variance = 0.0;
-        double varianceSquared = 0.0;
+        double fourthMoment = 0.0;
 
         for (final Number number : data) {
-            variance += Math.pow(average - number.doubleValue(), 2.0);
-            varianceSquared += Math.pow(average - number.doubleValue(), 4.0);
+            variance += Math.pow(number.doubleValue() - average, 2.0);
+            fourthMoment += Math.pow(number.doubleValue() - average, 4.0);
         }
 
-        return efficiencyFirst * (varianceSquared / Math.pow(variance / sum, 2.0)) - efficiencySecond;
+        variance = Math.pow(variance / count, 2.0);
+
+        return firstEstimator * (fourthMoment / variance) - secondEstimator;
     }
 
     public static long getMode(final Collection<? extends Number> array) {
