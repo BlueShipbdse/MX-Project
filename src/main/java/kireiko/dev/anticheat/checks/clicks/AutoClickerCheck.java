@@ -198,8 +198,8 @@ public final class AutoClickerCheck implements PacketCheckHandler {
     private void markLeft() {
         if (!leftEnabled) return;
 
-        double delay = (System.currentTimeMillis() - leftOldTime) / 50d;
-        if (delay < 25) {
+        double delay = (System.currentTimeMillis() - leftOldTime);
+        if (delay < 1250) {
             leftStack.add(delay);
             if (leftStack.size() >= 100) {
                 checkLeft();
@@ -242,7 +242,7 @@ public final class AutoClickerCheck implements PacketCheckHandler {
             double kurtosis = Statistics.getKurtosis(stack);
             profile.debug("&7Auto Clicker Kurtosis (" + kurtosis + ") => <stack>: " + kurtosis);
             if (kurtosis < 0 || Double.isNaN(kurtosis)) {
-                profile.punish("AutoClicker", "Kurtosis", "Analysis <negative> [" + kurtosis + "]", vl);
+                profile.punish("AutoClicker", "Kurtosis", "Analysis <negative> [" + kurtosis + "]" + " => Recorded <data> (" + stack + ")", vl);
             } else {
                 final List<Float> jiff = Statistics.getJiffDelta(shannonStack, 2);
                 double min = Statistics.getMin(jiff);
@@ -252,7 +252,7 @@ public final class AutoClickerCheck implements PacketCheckHandler {
                     if (!entropyQuery) {
                         entropyQuery = true;
                     } else {
-                        profile.punish("AutoClicker", "Entropy", "Analysis <min> (" + jiff + ") => " + min, vl);
+                        profile.punish("AutoClicker", "Entropy", "Analysis <min> (" + jiff + ") => " + min + " => Recorded <data> (" + stack + ")", vl);
                     }
                 } else {
                     entropyQuery = false;
