@@ -9,6 +9,7 @@ import kireiko.dev.anticheat.api.events.RotationEvent;
 import kireiko.dev.anticheat.api.player.PlayerProfile;
 import kireiko.dev.anticheat.managers.CheckManager;
 import kireiko.dev.millennium.math.Statistics;
+import kireiko.dev.millennium.vectors.Pair;
 import kireiko.dev.millennium.vectors.Vec2;
 import kireiko.dev.millennium.vectors.Vec2f;
 
@@ -16,6 +17,7 @@ public final class AimComplexCheck implements PacketCheckHandler {
     private final List<Float> buffer;
     private final PlayerProfile profile;
     private final List<Vec2> /*rotations,*/ rotations2;
+    private final List<Vec2> kireikoGeneric;
     private final List<Vec2f> rawRotations;
     private long lastAttack;
     private double oldShannonYaw, oldShannonPitch;
@@ -26,6 +28,7 @@ public final class AimComplexCheck implements PacketCheckHandler {
         /*this.rotations = Collections.synchronizedList(new CopyOnWriteArrayList<>());*/
         this.rotations2 = Collections.synchronizedList(new CopyOnWriteArrayList<>());
         this.rawRotations = new CopyOnWriteArrayList<>();
+        this.kireikoGeneric = new CopyOnWriteArrayList<>();
         this.lastAttack = 0L;
         this.buffer = new CopyOnWriteArrayList<>();
         this.oldShannonYaw = 0;
@@ -171,6 +174,50 @@ public final class AimComplexCheck implements PacketCheckHandler {
             }
             this.rotations2.clear();
             if (gcdYaw.isEmpty()) return;
+            //List<Double> yawX = Statistics.getOutliers(gcdYaw).getX();
+            //List<Double> yawY = Statistics.getOutliers(gcdYaw).getY();
+            //List<Double> pitchX = Statistics.getOutliers(gcdPitch).getX();
+            //List<Double> pitchY = Statistics.getOutliers(gcdPitch).getY();
+            Vec2 kireikoGenericVec = new Vec2(Statistics.getKireikoGeneric(gcdYaw), Statistics.getKireikoGeneric(gcdPitch));
+            //double yawYMax = Math.max(Statistics.getMax(yawY), Math.abs(Statistics.getMin(yawY)));
+            //double yawYMin = Math.min(Statistics.getMax(yawY), Math.abs(Statistics.getMin(yawY)));
+
+            //profile.getPlayer().sendMessage(yawYMax + " " + yawYMin);
+            //profile.getPlayer().sendMessage("y: " + gcdYaw + " p: " + gcdPitch);
+            { // kireiko generic
+                this.kireikoGeneric.add(kireikoGenericVec);
+                //profile.getPlayer().sendMessage("vec: " + kireikoGenericVec);
+                if (this.kireikoGeneric.size() >= 7) {
+                    final List<Double> x = new ArrayList<>(), y = new ArrayList<>();
+                    for (Vec2 vec2 : this.kireikoGeneric) {
+                        x.add(vec2.getX());
+                        y.add(vec2.getY());
+                    }
+                    /*
+                    Using own generic formula
+                    Clamping variation mul3 and kurtosis
+                    And comparing with spikes
+                     */
+                    double xDev = Statistics.getStandardDeviation(x);
+                    Pair<Double, Double> xSpikes = new Pair<>(Statistics.getMin(x), Statistics.getMax(x));
+                    //profile.getPlayer().sendMessage("xDev:" + xDev + ", xSpikes:" + xSpikes);
+                    { // check
+                        if ((Double.isNaN(xDev) && xSpikes.getY().isNaN()) || (xDev > 2 && xDev < 11.5 && xSpikes.getY() < 22)) {
+                            this.increaseBuffer(5, (Statistics.getAverage(x) < 2.2) ? 0 : (xDev < 2) ? 1.5f : 1.0f);
+                            profile.debug("&7Machine Heart: " + this.buffer.get(5));
+                            if (this.buffer.get(5) >= 7.0f) {
+                                profile.punish("Aim", "MachineHeart",
+                                        "Machine Heart " + (int) xDev, 2.5f);
+
+                                this.buffer.set(5, 6.0f);
+                            }
+                        } else {
+                            this.increaseBuffer(5, (xDev < 13.59 || xSpikes.getY() < 30.8) ? -0.4f : -0.8f);
+                        }
+                    }
+                    this.kireikoGeneric.clear();
+                }
+            }
             { // let's check some aim flaws
                 double devX = Statistics.getVariance(gcdYaw);
                 double devY = Statistics.getVariance(gcdPitch);
