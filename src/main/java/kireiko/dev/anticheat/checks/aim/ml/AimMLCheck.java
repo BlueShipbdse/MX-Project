@@ -144,7 +144,11 @@ public final class AimMLCheck implements PacketCheckHandler {
             AsyncScheduler.run(() -> {
                 DatasetManager.saveSample(objectMLStack, recordType);
                 if (profile.isDebug()) {
-                    profile.getPlayer().sendMessage("§a[ML] Saved sample! Total in dataset: " + DatasetManager.getCount());
+                    int count = DatasetManager.getCount();
+                    profile.getPlayer().sendMessage("§a[ML] Saved sample! Total in dataset: " + count);
+                    if (ClientML.MODEL_LIST.size() <= 7) {
+                        FactoryML.getModel(7).learnByData(objectMLStack, false);
+                    }
                 }
             });
         }
