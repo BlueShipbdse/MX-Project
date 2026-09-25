@@ -1,16 +1,16 @@
 package kireiko.dev.millennium.ml;
 
-import kireiko.dev.anticheat.MX;
-import kireiko.dev.millennium.ml.logic.*;
-import lombok.SneakyThrows;
-import lombok.experimental.UtilityClass;
-
 import java.io.File;
 import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.nio.file.Files;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import kireiko.dev.anticheat.MX;
+import kireiko.dev.millennium.ml.logic.*;
+import lombok.SneakyThrows;
+import lombok.experimental.UtilityClass;
+import org.jetbrains.annotations.Nullable;
 
 @UtilityClass
 public class FactoryML {
@@ -43,7 +43,7 @@ public class FactoryML {
     }
 
     @SneakyThrows
-    public static Millennium loadFromFile(int id, String name, int tSize, int sSize, ModelVer ver) {
+    public static @Nullable Millennium loadFromFile(int id, String name, int tSize, int sSize, ModelVer ver) {
         File folder = new File(MX.getInstance().getDataFolder(), "models");
         if (!folder.exists()) folder.mkdirs();
         File file = new File(folder, name);
@@ -55,12 +55,10 @@ public class FactoryML {
                     m.load(in);
                     Logger.info("Model loaded: " + name);
                 } catch (Exception e) {
-                    Logger.error("Bad v5 model file, overwriting with fresh weights.");
-                    m.saveToFile(file.getAbsolutePath());
+                    return null;
                 }
             } else {
-                Logger.warn("Model " + name + " not found. Creating new model file...");
-                m.saveToFile(file.getAbsolutePath());
+                return null;
             }
             CACHE.put(id, m);
             return m;
@@ -73,18 +71,15 @@ public class FactoryML {
                 Logger.info("Model loaded: " + name);
                 return m;
             } catch (Exception e) {
-                Logger.error("Failed to deserialize model " + name + ", creating new.");
+                return null;
             }
+        } else {
+            return null;
         }
-
-        Millennium m = createModel(id, tSize, sSize, ver);
-        Logger.info("Creating and saving new model: " + file.getAbsolutePath());
-        m.saveToFile(file.getAbsolutePath());
-        return m;
     }
 
     @SneakyThrows
-    public static Millennium loadFromResources(int id, String name, int tSize, int sSize, ModelVer ver) {
+    public static @Nullable Millennium loadFromResources(int id, String name, int tSize, int sSize, ModelVer ver) {
         String path = "/ml/" + name;
 
         try (InputStream is = MX.class.getResourceAsStream(path)) {
@@ -106,6 +101,6 @@ public class FactoryML {
             }
         } catch (Exception ignored) {}
 
-        return loadFromFile(id, name, tSize, sSize, ver);
+        return null;
     }
 }

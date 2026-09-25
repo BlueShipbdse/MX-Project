@@ -1,20 +1,16 @@
 package kireiko.dev.millennium.ml;
 
+import java.util.Arrays;
+import java.util.List;
 import kireiko.dev.anticheat.checks.aim.ml.modules.v4_5.*;
-import kireiko.dev.anticheat.checks.aim.ml.modules.v5.*;
+import kireiko.dev.anticheat.checks.aim.ml.modules.v5.RNN1Module;
 import kireiko.dev.millennium.ml.data.module.ModuleML;
 import kireiko.dev.millennium.ml.logic.Logger;
 import kireiko.dev.millennium.ml.logic.Millennium;
 import lombok.experimental.UtilityClass;
 
-import java.util.Arrays;
-import java.util.List;
-
 @UtilityClass
 public class ClientML {
-
-    public static final boolean DEV_MODE = false;
-
     public static final String CLIENT_NAME = "quark-e-4.0-100k-mini";
     private static final int TABLE_SIZE = 2;
 
@@ -34,13 +30,13 @@ public class ClientML {
         for (int i = 0; i < MODEL_LIST.size(); i++) {
             final ModuleML moduleML = MODEL_LIST.get(i);
             Millennium loadedModel;
-
-            if (DEV_MODE) {
-                loadedModel = FactoryML.loadFromFile(i, moduleML.getName() + ".dat",
+            loadedModel = FactoryML.loadFromFile(i, moduleML.getName() + ".dat",
                                 TABLE_SIZE, moduleML.getParameterBuffer(), moduleML.getVersion());
-            } else {
-                loadedModel = FactoryML.loadFromResources(i, moduleML.getName() + ".dat",
-                                TABLE_SIZE, moduleML.getParameterBuffer(), moduleML.getVersion());
+            if (loadedModel == null) {
+                loadedModel = FactoryML.loadFromResources(
+                        i, moduleML.getName() + ".dat",
+                        TABLE_SIZE, moduleML.getParameterBuffer(), moduleML.getVersion()
+                );
             }
 
             if (loadedModel != null) {
