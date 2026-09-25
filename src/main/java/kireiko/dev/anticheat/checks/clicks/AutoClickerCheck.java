@@ -220,14 +220,14 @@ public final class AutoClickerCheck implements PacketCheckHandler {
     }
 
     private void checkLeft() {
-        check(leftStack);
+        check(leftStack, true);
     }
 
     private void checkRight() {
-        check(rightStack);
+        check(rightStack, false);
     }
 
-    private void check(@NotNull DoubleList stack) {
+    private void check(@NotNull DoubleList stack, boolean left) {
         { // analysis
             final DoubleList shannonStack = new DoubleArrayList();
             final DoubleList localDeltaStack = new DoubleArrayList();
@@ -242,7 +242,7 @@ public final class AutoClickerCheck implements PacketCheckHandler {
             double kurtosis = Statistics.getKurtosis(stack);
             profile.debug("&7Auto Clicker Kurtosis (" + kurtosis + ") => <stack>: " + kurtosis);
             if (kurtosis < 0 || Double.isNaN(kurtosis)) {
-                profile.punish("AutoClicker", "Kurtosis", "Analysis <negative> [" + kurtosis + "]" + " => Recorded <data> (" + stack + ")", vl);
+                profile.punish("AutoClicker", "Kurtosis", (left ? "Left Click " : "Right Click ") + "Analysis <negative> [" + kurtosis + "]", vl);
             } else {
                 final List<Float> jiff = Statistics.getJiffDelta(shannonStack, 2);
                 double min = Statistics.getMin(jiff);
@@ -252,7 +252,7 @@ public final class AutoClickerCheck implements PacketCheckHandler {
                     if (!entropyQuery) {
                         entropyQuery = true;
                     } else {
-                        profile.punish("AutoClicker", "Entropy", "Analysis <min> (" + jiff + ") => " + min + " => Recorded <data> (" + stack + ")", vl);
+                        profile.punish("AutoClicker", "Entropy", (left ? "Left Click " : "Right Click ") + "Analysis <min> (" + jiff + ") => " + min + " => Recorded <data> (" + stack + ")", vl);
                     }
                 } else {
                     entropyQuery = false;
