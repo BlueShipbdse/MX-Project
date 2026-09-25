@@ -209,8 +209,8 @@ public final class AutoClickerCheck implements PacketCheckHandler {
     }
 
     private void markRight() {
-        double delay = (System.currentTimeMillis() - rightOldTime) / 50d;
-        if (delay < 25) {
+        double delay = (System.currentTimeMillis() - rightOldTime);
+        if (delay < 1250) {
             rightStack.add(delay);
             if (rightStack.size() >= 100) {
                 checkRight();
