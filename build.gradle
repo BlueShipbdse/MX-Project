@@ -1,0 +1,41 @@
+plugins {
+    id("io.papermc.paperweight.userdev") version "2.0.0-beta.21"
+    id("io.freefair.lombok") version "9.5.0"
+    id("xyz.jpenilla.run-paper") version "2.3.1"
+}
+
+group = 'kireiko.dev'
+version = '5.4 (Requin)'
+
+description = """MX"""
+
+tasks.withType(JavaCompile) {
+	options.encoding = 'UTF-8'
+}
+
+repositories {
+     maven { url "https://repo.papermc.io/repository/maven-public/" }
+     maven { url "https://repo.codemc.io/repository/maven-releases/" }
+     maven { url "https://repo.codemc.io/repository/maven-snapshots/" }
+     maven { url "https://repo.dmulloy2.net/repository/public/" }
+     maven { url "https://oss.sonatype.org/content/groups/public/" }
+     maven { url "https://repo.maven.apache.org/maven2" }
+}
+dependencies {
+    compileOnly("io.papermc.paper:dev-bundle:1.21.1-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT")
+    compileOnly("com.github.retrooper:packetevents-spigot:2.13.0")
+    compileOnly("org.projectlombok:lombok:1.18.48")
+
+    paperweight.paperDevBundle("1.21.1-R0.1-SNAPSHOT")
+}
+
+tasks.runServer {
+    downloadPlugins {
+        github("libraryaddict", "LibsDisguises", "v11.0.18", "LibsDisguises-11.0.18-Github.jar")
+        github("retrooper", "packetevents", "v2.6.0", "packetevents-spigot-2.6.0.jar")
+        modrinth("luckperms", "v5.5.17-bukkit")
+    }
+    serverJar(file("run/server.jar"))
+    minecraftVersion("1.21.1")
+}
