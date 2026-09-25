@@ -45,6 +45,7 @@ public final class AutoClickerCheck implements PacketCheckHandler {
     private final DoubleList leftStack = new DoubleArrayList();
     private final DoubleList rightStack = new DoubleArrayList();
     private boolean entropyQuery = false;
+    private boolean kurtosisQuery = false;
     private Map<String, Object> localCfg = new TreeMap<>();
 
     @Override
@@ -201,7 +202,7 @@ public final class AutoClickerCheck implements PacketCheckHandler {
         double delay = (System.currentTimeMillis() - leftOldTime);
         if (delay < 1250) {
             leftStack.add(delay);
-            if (leftStack.size() >= 100) {
+            if (leftStack.size() >= (kurtosisQuery ? 300 : 100)) {
                 checkLeft();
             }
         }
@@ -212,7 +213,7 @@ public final class AutoClickerCheck implements PacketCheckHandler {
         double delay = (System.currentTimeMillis() - rightOldTime);
         if (delay < 1250) {
             rightStack.add(delay);
-            if (rightStack.size() >= 100) {
+            if (rightStack.size() >= (kurtosisQuery ? 300 : 100)) {
                 checkRight();
             }
         }
@@ -231,9 +232,10 @@ public final class AutoClickerCheck implements PacketCheckHandler {
         { // analysis
             final DoubleList shannonStack = new DoubleArrayList();
             final DoubleList localDeltaStack = new DoubleArrayList();
+            int size = kurtosisQuery ? 30 : 20;
             for (double delay : stack) {
                 localDeltaStack.add(delay);
-                if (localDeltaStack.size() >= 20) {
+                if (localDeltaStack.size() >= size) {
                     shannonStack.add(Statistics.getShannonEntropy(localDeltaStack));
                     localDeltaStack.clear();
                 }
@@ -242,8 +244,20 @@ public final class AutoClickerCheck implements PacketCheckHandler {
             double kurtosis = Statistics.getKurtosis(stack);
             profile.debug("&7Auto Clicker Kurtosis (" + kurtosis + ") => <stack>: " + kurtosis);
             if (kurtosis < 0 || Double.isNaN(kurtosis)) {
-                profile.punish("AutoClicker", "Kurtosis", (left ? "Left Click " : "Right Click ") + "Analysis <negative> [" + kurtosis + "]", vl);
+                if (kurtosisQuery) {
+                    profile.punish(
+                            "AutoClicker",
+                            "Kurtosis",
+                            (left
+                             ? "Left Click "
+                             : "Right Click ") + "Analysis <negative> [" + kurtosis + "]" + " => Recorded <data> (" + stack + ")",
+                            vl
+                    );
+                } else {
+                    kurtosisQuery = true;
+                }
             } else {
+                kurtosisQuery = false;
                 final List<Float> jiff = Statistics.getJiffDelta(shannonStack, 2);
                 double min = Statistics.getMin(jiff);
                 double max = Statistics.getMax(jiff);
