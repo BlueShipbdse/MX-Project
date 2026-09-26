@@ -243,7 +243,7 @@ public final class AutoClickerCheck implements PacketCheckHandler {
             final float vl = ((Number) localCfg.get("addGlobalVl")).floatValue() / 10;
             double kurtosis = Statistics.getKurtosis(stack);
             profile.debug("&7Auto Clicker Kurtosis (" + kurtosis + ") => <stack>: " + kurtosis);
-            if (kurtosis < 0 || Double.isNaN(kurtosis)) {
+            if (kurtosis <= 0 || Double.isNaN(kurtosis)) {
                 if (kurtosisQuery) {
                     profile.punish(
                             "AutoClicker",

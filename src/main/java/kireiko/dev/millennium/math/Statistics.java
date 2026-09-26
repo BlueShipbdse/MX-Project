@@ -101,14 +101,14 @@ public final class Statistics {
 
     public static double getKurtosis(final Collection<? extends Number> data) {
         double sum = 0.0;
-        int count = 0;
+        double count = 0.0;
 
         for (final Number number : data) {
             sum += number.doubleValue();
             ++count;
         }
 
-        if (count < 3.0) {
+        if (count < 4.0) {
             return 0.0;
         }
 
