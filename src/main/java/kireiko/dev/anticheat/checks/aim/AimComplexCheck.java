@@ -138,7 +138,8 @@ public final class AimComplexCheck implements PacketCheckHandler {
                 }
             } else this.buffer.set(12, 0f);
 
-            if ((disX < 8 && Math.abs(Statistics.getAverage(x)) > 2.5)) {
+            double average =  Math.abs(Statistics.getAverage(x));
+            if ((disX < 8 && average > 2.5)) {
                 this.increaseBuffer(9, 1.7f);
                 profile.debug("&7Aim Invalid Distinct: " + this.buffer.get(9));
                 final float vlLimit = ((Number) localCfg.get("localVlLimit(distinct)")).floatValue();
@@ -147,7 +148,7 @@ public final class AimComplexCheck implements PacketCheckHandler {
                     final long cancel = ((Number) localCfg.get("hitCancelTimeMS(distinct)")).longValue();
                     if (cancel > 0 || vl > 0) {
                         profile.punish("Aim", "Distinct",
-                                        "[Flaw] Invalid distinct", vl);
+                                        "[Flaw] Invalid distinct" + "(" + disX + " / " + x.size() + "); avg (" + average + ")" , vl);
                         profile.setAttackBlockToTime(System.currentTimeMillis() + cancel);
                     }
                     this.increaseBuffer(9, -0.5f);
