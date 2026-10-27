@@ -25,7 +25,6 @@ public final class MXCommandHandler implements TabExecutor {
     public MXCommandHandler() {
         this.subCommands.add(new AlertCommand());
         this.subCommands.add(new LogCommand());
-        this.subCommands.add(new BroadcastCommand());
         this.subCommands.add(new DebugCommand());
         this.subCommands.add(new InfoCommand());
         this.subCommands.add(new PunishCommand());
