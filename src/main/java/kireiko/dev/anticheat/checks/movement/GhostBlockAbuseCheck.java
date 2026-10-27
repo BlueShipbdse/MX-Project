@@ -54,7 +54,8 @@ public class GhostBlockAbuseCheck implements PacketCheckHandler {
             AsyncScheduler.run(() -> {
                 final boolean onGround = event.getProfile().isGround();
                 if (onGround) {
-                    final boolean flag = !(isOnSolidGround(to) || isOnSolidGround(from));
+                    final int width = Math.max(1, (int) event.getProfile().getPlayer().getWidth());
+                    final boolean flag = !(isOnSolidGround(to, width) || isOnSolidGround(from, width));
                     if (flag) {
                         this.flags++;
                         profile.debug("&7GhostBlock flags: " + this.flags + "/" + buffer);
@@ -83,14 +84,14 @@ public class GhostBlockAbuseCheck implements PacketCheckHandler {
             });
         }
     }
-    private boolean isOnSolidGround(final Location location) {
+    private boolean isOnSolidGround(final Location location, final int width) {
         double x = location.getX(),
                         y = location.getY() - 0.1,
                         z = location.getZ();
 
-        for (int dx = -1; dx <= 1; dx++) {
+        for (int dx = -width; dx <= width; dx++) {
             for (int dy = -1; dy <= 1; dy++) {
-                for (int dz = -1; dz <= 1; dz++) {
+                for (int dz = -width; dz <= width; dz++) {
                     Block block = getBlockAsync(
                                     new Location(
                                                     this.profile.getPlayer().getWorld(),
