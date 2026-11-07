@@ -1,10 +1,13 @@
 package kireiko.dev.millennium.math;
 
 import com.google.common.collect.Lists;
+import it.unimi.dsi.fastutil.floats.FloatList;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.DoubleStream;
 import kireiko.dev.millennium.vectors.Pair;
+import org.checkerframework.checker.index.qual.Positive;
 
 public final class Statistics {
 
@@ -92,7 +95,7 @@ public final class Statistics {
     public static double getAverage(final Collection<? extends Number> data) {
         double sum = 0.0;
 
-        for (final Number number : data) {
+        for (final var number : data) {
             sum += number.doubleValue();
         }
         final double result = sum / data.size();
@@ -184,12 +187,25 @@ public final class Statistics {
         return maxValue;
     }
 
-    public static double getMedian(final List<Double> data) {
+    public static double getMedian(final List<? extends Number> data) {
         if (data.size() % 2 == 0) {
-            return (data.get(data.size() / 2) + data.get(data.size() / 2 - 1)) / 2;
+            return (data.get(data.size() / 2).doubleValue() + data.get(data.size() / 2 - 1).doubleValue()) / 2;
         } else {
-            return data.get(data.size() / 2);
+            return data.get(data.size() / 2).doubleValue();
         }
+    }
+
+    public static float getMean(FloatList data) {
+        float count = data.size();
+        float sum = 0.0f;
+        for (float num : data) {
+            sum += num;
+        }
+        return sum / count;
+    }
+
+    public static double getFractionInMedianTolerance(DoubleStream stream, double median, int count, double tolerance) {
+        return (double) stream.filter(num -> Math.abs(num - median) <= tolerance).count() / count;
     }
 
     public static boolean isExponentiallySmall(final Number number) {
@@ -259,6 +275,13 @@ public final class Statistics {
         }
 
         return gcdRational(remainder, a);
+    }
+
+    public static double getConfidence(double value, Collection<? extends Number> data) {
+        double size = data.size();
+        double std = getStandardDeviation(data);
+        double mean = getAverage(data) / size;
+        return Math.abs(mean - (value * (std / Math.sqrt(size))));
     }
 
     public static int getIntQuotient(final float dividend, final float divisor) {
@@ -362,6 +385,35 @@ public final class Statistics {
         }
 
         return sumX2 == 0 || sumY2 == 0 ? 0 : sumXY / Math.sqrt(sumX2 * sumY2);
+    }
+
+    public static double[] getAutoCorrelation(final List<? extends Number> data, final double mean, @Positive int lags) {
+        final int count = data.size();
+        if (count - 2 < lags) return new double[]{};
+        final double[] arr = new double[lags];
+        // (Σt=1N-k (Xt - μ)(Xt+k - μ)) / (Σt=1N (Xt - μ)²)
+        // Where:
+        //     Xt is the data point at time t.
+        //     μ is the mean of the entire series.
+        //     k is the lag.
+        //     N is the total number of data points.
+        double sumMeanSqr = 0.0;
+        for (int t = 1; t < count; t++) {
+            sumMeanSqr += Math.pow(data.get(t).doubleValue() - mean, 2.0);
+        }
+        for (int i = 0; i < lags; i++) {
+            int repetitions = count - i - 2;
+            double first = 0.0;
+            double curr;
+            double next = data.get(1).doubleValue();
+            for (int t = 1; t <= repetitions; t++) {
+                curr = next;
+                next = data.get(t + 1).doubleValue();
+                first += (curr - mean) * (next - mean);
+            }
+            arr[i] = first / sumMeanSqr;
+        }
+        return arr;
     }
 
     public static double getZScore(final double value, final Collection<? extends Number> data) {

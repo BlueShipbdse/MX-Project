@@ -9,9 +9,12 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientUseItem;
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import it.unimi.dsi.fastutil.floats.FloatArrayList;
+import it.unimi.dsi.fastutil.floats.FloatList;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectList;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import kireiko.dev.anticheat.api.PacketCheckHandler;
 import kireiko.dev.anticheat.api.data.ConfigLabel;
 import kireiko.dev.anticheat.api.events.CPacketEvent;
@@ -40,10 +43,18 @@ public final class AutoClickerCheck implements PacketCheckHandler {
     private final PlayerProfile profile;
     private volatile long leftOldTime = System.currentTimeMillis(), rightOldTime = System.currentTimeMillis(),
                                 lastAttack = System.currentTimeMillis(), lastBlockPlacement = System.currentTimeMillis(), lastCompletedDig = System.currentTimeMillis(), lastCancelledDig = System.currentTimeMillis();
-    private volatile boolean leftEnabled = true;
     private volatile @MagicConstant(intValues = {USE_MAIN, USE_OFF, MAIN_BLOCK, OFF_BLOCK, INTERACT_MAIN, INTERACT_OFF, INTERACT_AT_MAIN, INTERACT_AT_OFF, INTERACT_EMPTY_MARKED}) int useType = USE_OFF;
-    private final DoubleList leftStack = new DoubleArrayList();
-    private final DoubleList rightStack = new DoubleArrayList();
+
+    private final FloatList leftStackLong = new FloatArrayList();
+    private final FloatList leftStack = new FloatArrayList();
+    private volatile boolean leftEnabled = true;
+    private AtomicInteger validLeftWindows = new AtomicInteger(), invalidLeftWindows = new AtomicInteger();
+
+    private final FloatList rightStackLong = new FloatArrayList();
+    private final FloatList rightStack = new FloatArrayList();
+    private AtomicInteger validRightWindows = new AtomicInteger(), invalidRightWindows = new AtomicInteger();
+
+
     private boolean entropyQuery = false;
     private boolean kurtosisQuery = false;
     private Map<String, Object> localCfg = new TreeMap<>();
@@ -199,22 +210,32 @@ public final class AutoClickerCheck implements PacketCheckHandler {
     private void markLeft() {
         if (!leftEnabled) return;
 
-        double delay = (System.currentTimeMillis() - leftOldTime);
+        float delay = (System.currentTimeMillis() - leftOldTime);
         if (delay < 1250) {
             leftStack.add(delay);
             if (leftStack.size() >= (kurtosisQuery ? 300 : 100)) {
+                leftStackLong.addAll(leftStack);
                 checkLeft();
+                if (leftStackLong.size() >= 5000) {
+                    checkLong(leftStackLong, validLeftWindows, invalidLeftWindows);
+                    leftStackLong.clear();
+                }
             }
         }
         leftOldTime = System.currentTimeMillis();
     }
 
     private void markRight() {
-        double delay = (System.currentTimeMillis() - rightOldTime);
+        float delay = (System.currentTimeMillis() - rightOldTime);
         if (delay < 1250) {
             rightStack.add(delay);
             if (rightStack.size() >= (kurtosisQuery ? 300 : 100)) {
+                rightStackLong.addAll(rightStack);
                 checkRight();
+                if (rightStackLong.size() >= 5000) {
+                    checkLong(rightStackLong, validRightWindows, invalidRightWindows);
+                    rightStackLong.clear();
+                }
             }
         }
         rightOldTime = System.currentTimeMillis();
@@ -228,7 +249,7 @@ public final class AutoClickerCheck implements PacketCheckHandler {
         check(rightStack, false);
     }
 
-    private void check(@NotNull DoubleList stack, boolean left) {
+    private void check(@NotNull FloatList stack, boolean left) {
         { // analysis
             final DoubleList shannonStack = new DoubleArrayList();
             final DoubleList localDeltaStack = new DoubleArrayList();
@@ -275,4 +296,70 @@ public final class AutoClickerCheck implements PacketCheckHandler {
         }
         stack.clear();
     }
+
+
+    private void checkLong(@NotNull FloatList stack, @NotNull AtomicInteger validWindows, @NotNull AtomicInteger invalidWindows) {
+        int valid = validWindows.get();
+        int invalid = invalidWindows.get();
+
+        ObjectList<Window> windows = generateWindows(stack);
+
+        validWindows.getAndAccumulate(valid, Integer::sum);
+        invalidWindows.getAndAccumulate(invalid, Integer::sum);
+    }
+
+    private ObjectList<Window> generateWindows(@NotNull FloatList stack) {
+        ObjectList<Window> windows = new ObjectArrayList<>();
+
+        final int lags = 10;
+        final int sizePerWindow = 500;
+        int times = stack.size() / sizePerWindow;
+        final int size = sizePerWindow / 2;
+        final int tolerance = 20;
+
+        for (int i = 0; i < times; i++) {
+            int in = i * size;
+            var intervalList = stack.subList(in, in + sizePerWindow);
+            int count = intervalList.size();
+            if (count == 0) continue;
+
+            double mean = Statistics.getMean(intervalList);
+            double std = Statistics.getStandardDeviation(intervalList);
+            double cv = Statistics.getCoefficientOfVariation(intervalList);
+
+            double[] ac = Statistics.getAutoCorrelation(intervalList, mean, lags);
+
+            double median = Statistics.getMedian(intervalList);
+            double fractionInTolerance = Statistics.getFractionInMedianTolerance(intervalList.doubleParallelStream(), median, count, tolerance);
+
+            var iter = intervalList.iterator();
+
+            float previousInterval = iter.nextFloat();
+
+            int currentStreak = 0;
+            int longestTolerantStreak = 0;
+
+            while (iter.hasNext()) {
+                float interval = iter.nextFloat();
+                if (Math.abs(interval - previousInterval) <= tolerance) {
+                    currentStreak++;
+                } else {
+                    if (currentStreak > longestTolerantStreak) {
+                        longestTolerantStreak = currentStreak;
+                    }
+                    currentStreak = 0;
+                }
+                previousInterval = interval;
+            }
+
+            if (currentStreak < longestTolerantStreak) {
+                longestTolerantStreak = currentStreak;
+            }
+
+            windows.add(new Window(ac, mean, std, cv, longestTolerantStreak, fractionInTolerance));
+        }
+        return windows;
+    }
+
+    public record Window(double[] ac, double mean, double std, double cofvar, long longestTolerantStreak, double fractionInMedian) {}
 }

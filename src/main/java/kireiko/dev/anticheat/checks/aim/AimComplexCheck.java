@@ -148,7 +148,7 @@ public final class AimComplexCheck implements PacketCheckHandler {
                     final long cancel = ((Number) localCfg.get("hitCancelTimeMS(distinct)")).longValue();
                     if (cancel > 0 || vl > 0) {
                         profile.punish("Aim", "Distinct",
-                                        "[Flaw] Invalid distinct" + "(" + disX + " / " + x.size() + "); avg (" + average + ")" , vl);
+                                        "[Flaw] Invalid distinct" + "(" + disX + "/" + x.size() + "); avg (" + average + ")" , vl);
                         profile.setAttackBlockToTime(System.currentTimeMillis() + cancel);
                     }
                     this.increaseBuffer(9, -0.5f);
@@ -233,7 +233,7 @@ public final class AimComplexCheck implements PacketCheckHandler {
                         final float vl = ((Number) localCfg.get("addGlobalVl(randomizer)")).floatValue() / 10f;
                         final long cancel = ((Number) localCfg.get("hitCancelTimeMS(randomizer)")).longValue();
                         if (cancel > 0 || vl > 0) {
-                            profile.punish("Aim", "Randomizer", "[Analysis] Randomizer flaw", vl);
+                            profile.punish("Aim", "Randomizer", "[Analysis] Randomizer flaw " + "(" + min + "/" + max + ")", vl);
                             profile.setAttackBlockToTime(System.currentTimeMillis() + cancel);
                         }
                         this.buffer.set(4, vlLimit - 1);
