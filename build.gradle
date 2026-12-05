@@ -24,6 +24,7 @@ repositories {
 dependencies {
     compileOnly("io.papermc.paper:dev-bundle:1.21.1-R0.1-SNAPSHOT")
     compileOnly("io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT")
+    compileOnly("com.zaxxer:HikariCP:7.1.0")
     compileOnly("com.github.retrooper:packetevents-spigot:2.13.0")
     compileOnly("org.projectlombok:lombok:1.18.48")
 

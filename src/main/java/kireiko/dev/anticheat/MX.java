@@ -3,23 +3,40 @@ package kireiko.dev.anticheat;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import kireiko.dev.anticheat.api.data.PlayerContainer;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import javax.sql.DataSource;
+import kireiko.dev.anticheat.api.database.Database;
+import kireiko.dev.anticheat.api.database.HikariDatabase;
+import kireiko.dev.anticheat.api.repository.CheckRepository;
+import kireiko.dev.anticheat.api.service.checks.ChecksService;
+import kireiko.dev.anticheat.api.service.checks.DatabaseServiceImpl;
+import kireiko.dev.anticheat.api.service.checks.FileServiceImpl;
+import kireiko.dev.anticheat.api.service.checks.NoServiceImpl;
+import kireiko.dev.anticheat.core.data.PlayerContainer;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.anticheat.commands.MXCommandHandler;
 import kireiko.dev.anticheat.core.AsyncScheduler;
 import kireiko.dev.anticheat.listeners.*;
 import kireiko.dev.anticheat.managers.CheckManager;
+import kireiko.dev.anticheat.managers.DatasetManager;
 import kireiko.dev.anticheat.utils.ConfigCache;
 import kireiko.dev.anticheat.utils.version.VersionUtil;
 import kireiko.dev.millennium.ml.ClientML;
 import kireiko.dev.millennium.types.EvictingList;
 import lombok.Getter;
+import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.UnknownNullability;
+
+import static kireiko.dev.anticheat.utils.ConfigCache.LOG_IN_FILES;
 
 public class MX extends JavaPlugin {
 
@@ -28,12 +45,9 @@ public class MX extends JavaPlugin {
             name = "MX",
             permissionHead = "mx.",
             permission = permissionHead + "admin";
-    public static int bannedPerMinuteCount = 0;
-    public static List<Integer> bannedPerMinuteList = new EvictingList<>(60);
-    public static int blockedPerMinuteCount = 0;
-    public static List<Integer> blockedPerMinuteList = new EvictingList<>(60);
     @Getter
     private static MX instance;
+    private @Nullable Database database;
 
     @Override
     public void onEnable() {
@@ -41,7 +55,7 @@ public class MX extends JavaPlugin {
         CheckManager.init();
         saveDefaultConfig();
         ConfigCache.loadConfig();
-        kireiko.dev.anticheat.managers.DatasetManager.init();
+        DatasetManager.init();
 
         loadListeners();
         punishTimer();
@@ -51,12 +65,26 @@ public class MX extends JavaPlugin {
             pCommand.setExecutor(handler);
             pCommand.setTabCompleter(handler);
         }
-//        final Metrics metrics = new Metrics(this, 25612);
-//        metrics.addCustomChart(new Metrics.SingleLineChart("banned_players_count", () -> {
-//            int banCount = 0;
-//            for (int i : MX.bannedPerMinuteList) banCount += i;
-//            return banCount;
-//        }));
+
+        String databaseLocation = getConfig().getString("db-url", "");
+        String databaseUser = getConfig().getString("db-user", "");
+        String databasePassword = getConfig().getString("db-password", "");
+
+        if (!databaseLocation.isEmpty() && !databaseUser.isEmpty() && !databasePassword.isEmpty()) {
+            var dbConfig = new HikariConfig();
+            try {
+                database = new HikariDatabase(dbConfig);
+                checksService = new DatabaseServiceImpl(() -> new CheckRepository(database.getConnection()));
+            } catch (RuntimeException e) {
+                getSLF4JLogger().error("", e);
+                database = null;
+                initializeFileService();
+            }
+        }
+        else {
+            initializeFileService();
+        }
+
         getLogger().info("Launching ML (Kireiko Millennium 5)...");
         ClientML.run();
     }
@@ -107,6 +135,9 @@ public class MX extends JavaPlugin {
     @Override
     public void onDisable() {
         AsyncScheduler.shutdown();
+        if (database != null) {
+            database.shutdown();
+            database = null;
+        }
     }
-
 }
