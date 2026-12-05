@@ -13,7 +13,14 @@ import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.floats.FloatList;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import java.util.*;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import kireiko.dev.anticheat.api.PacketCheckHandler;
 import kireiko.dev.anticheat.api.data.ConfigLabel;
@@ -54,6 +61,7 @@ public final class AutoClickerCheck implements PacketCheckHandler {
     private final FloatList rightStack = new FloatArrayList();
     private AtomicInteger validRightWindows = new AtomicInteger(), invalidRightWindows = new AtomicInteger();
 
+    private Path outputFolder;
 
     private boolean entropyQuery = false;
     private boolean kurtosisQuery = false;
@@ -80,6 +88,8 @@ public final class AutoClickerCheck implements PacketCheckHandler {
         this.profile = profile;
         if (CheckManager.classCheck(this.getClass()))
             this.localCfg = CheckManager.getConfig(this.getClass());
+        outputFolder = MX.getInstance().getDataPath().resolve("clicks");
+        outputFolder.toFile().mkdir();
     }
 
     @Override
@@ -306,6 +316,25 @@ public final class AutoClickerCheck implements PacketCheckHandler {
 
         validWindows.getAndAccumulate(valid, Integer::sum);
         invalidWindows.getAndAccumulate(invalid, Integer::sum);
+
+        var currentTime = Instant.now();
+        try (FileWriter outputWriter = new FileWriter(outputFolder.resolve(currentTime.toString() + ".txt").toFile());) {
+            int count = 1;
+            outputWriter.append("UUID: ").append(profile.getPlayer().getUniqueId().toString()).append("\n");
+            for (var window : windows) {
+                outputWriter.append("Window ").append(String.valueOf(count)).append("\n");
+                outputWriter.append("ac: ").append(Arrays.toString(window.ac())).append("\n");
+                outputWriter.append("mean: ").append(String.valueOf(window.mean())).append("\n");
+                outputWriter.append("std: ").append(String.valueOf(window.std())).append("\n");
+                outputWriter.append("cofvar: ").append(String.valueOf(window.cofvar())).append("\n");
+                outputWriter.append("longestTolerantStreak: ").append(String.valueOf(window.longestTolerantStreak())).append("\n");
+                outputWriter.append("fractionInMedian: ").append(String.valueOf(window.fractionInMedian())).append("\n\n");
+
+                count++;
+            }
+        } catch (IOException e) {
+            MX.getInstance().getSLF4JLogger().error("Failed to write long clicks for {}!", profile.getPlayer().getUniqueId(), e);
+        }
     }
 
     private ObjectList<Window> generateWindows(@NotNull FloatList stack) {
