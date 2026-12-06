@@ -1,4 +1,4 @@
-package kireiko.dev.anticheat.api.data;
+package kireiko.dev.anticheat.core.data;
 
 import java.util.Map;
 

@@ -1,14 +1,13 @@
 package kireiko.dev.anticheat.commands.subcommands;
 
 import com.google.common.collect.ImmutableList;
-import kireiko.dev.anticheat.api.data.PlayerContainer;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import java.util.List;
 import kireiko.dev.anticheat.commands.MXSubCommand;
+import kireiko.dev.anticheat.core.data.PlayerContainer;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
 
 import static kireiko.dev.anticheat.utils.MessageUtils.wrapColors;
 

@@ -3,12 +3,13 @@ package kireiko.dev.anticheat.checks.aim.ml;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-import kireiko.dev.anticheat.api.PacketCheckHandler;
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.AttackEntityEvent;
-import kireiko.dev.anticheat.api.events.RotationEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import kireiko.dev.anticheat.checks.CheckType;
 import kireiko.dev.anticheat.core.AsyncScheduler;
+import kireiko.dev.anticheat.core.PacketCheckHandler;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.AttackEntityEvent;
+import kireiko.dev.anticheat.core.events.RotationEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.anticheat.managers.CheckManager;
 import kireiko.dev.anticheat.managers.DatasetManager;
 import kireiko.dev.millennium.ml.ClientML;
@@ -121,7 +122,7 @@ public final class AimMLCheck implements PacketCheckHandler {
                 case NORMAL:
                     break;
             }
-            profile.punish("Aim", "ML", "&fResult: " + color + type + " &8" + Arrays.toString(modelsThatFlagged.toArray()), vl);
+            profile.punish(CheckType.AIM_ML, "&fResult: " + color + type + " &8" + Arrays.toString(modelsThatFlagged.toArray()), vl);
         }
     }
 

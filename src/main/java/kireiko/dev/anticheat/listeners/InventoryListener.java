@@ -4,10 +4,9 @@ import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import java.util.List;
-import kireiko.dev.anticheat.api.data.PlayerContainer;
-import kireiko.dev.anticheat.api.events.WindowClickEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
-
+import kireiko.dev.anticheat.core.data.PlayerContainer;
+import kireiko.dev.anticheat.core.events.WindowClickEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import org.jetbrains.annotations.NotNull;
 
 public final class InventoryListener extends PacketListener {

@@ -4,11 +4,8 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import com.zaxxer.hikari.HikariConfig;
-import com.zaxxer.hikari.HikariDataSource;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
-import javax.sql.DataSource;
 import kireiko.dev.anticheat.api.database.Database;
 import kireiko.dev.anticheat.api.database.HikariDatabase;
 import kireiko.dev.anticheat.api.repository.CheckRepository;
@@ -16,25 +13,21 @@ import kireiko.dev.anticheat.api.service.checks.ChecksService;
 import kireiko.dev.anticheat.api.service.checks.DatabaseServiceImpl;
 import kireiko.dev.anticheat.api.service.checks.FileServiceImpl;
 import kireiko.dev.anticheat.api.service.checks.NoServiceImpl;
-import kireiko.dev.anticheat.core.data.PlayerContainer;
-import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.anticheat.commands.MXCommandHandler;
 import kireiko.dev.anticheat.core.AsyncScheduler;
+import kireiko.dev.anticheat.core.data.PlayerContainer;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.anticheat.listeners.*;
 import kireiko.dev.anticheat.managers.CheckManager;
 import kireiko.dev.anticheat.managers.DatasetManager;
 import kireiko.dev.anticheat.utils.ConfigCache;
 import kireiko.dev.anticheat.utils.version.VersionUtil;
 import kireiko.dev.millennium.ml.ClientML;
-import kireiko.dev.millennium.types.EvictingList;
 import lombok.Getter;
-import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.UnknownNullability;
 
 import static kireiko.dev.anticheat.utils.ConfigCache.LOG_IN_FILES;
 
@@ -48,6 +41,8 @@ public class MX extends JavaPlugin {
     @Getter
     private static MX instance;
     private @Nullable Database database;
+    @Getter
+    private ChecksService checksService;
 
     @Override
     public void onEnable() {
@@ -89,17 +84,18 @@ public class MX extends JavaPlugin {
         ClientML.run();
     }
 
-    private void punishTimer() {
-        //SimulationFlagService.init();
-        //CrasherShieldNewListener.watchdog();
+    private void initializeFileService() {
+        if (LOG_IN_FILES) {
+            checksService = new FileServiceImpl();
+        } else {
+            checksService = new NoServiceImpl();
+        }
+    }
 
+    private void punishTimer() {
         // reset vl
         Bukkit.getScheduler().runTaskTimerAsynchronously(this, () -> {
             float r = ConfigCache.VL_RESET;
-            bannedPerMinuteList.add(bannedPerMinuteCount);
-            bannedPerMinuteCount = 0;
-            blockedPerMinuteList.add(blockedPerMinuteCount);
-            blockedPerMinuteCount = 0;
             for (PlayerProfile profile : PlayerContainer.getUuidPlayerProfileMap().values()) {
                 profile.fade(r);
                 profile.setFlagCount(0);

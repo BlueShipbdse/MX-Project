@@ -3,17 +3,24 @@ package kireiko.dev.anticheat.checks.velocity;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
-import kireiko.dev.anticheat.api.PacketCheckHandler;
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.CTransactionEvent;
-import kireiko.dev.anticheat.api.events.MoveEvent;
-import kireiko.dev.anticheat.api.events.SVelocityEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import kireiko.dev.anticheat.checks.CheckType;
+import kireiko.dev.anticheat.checks.MetricType;
+import kireiko.dev.anticheat.core.PacketCheckHandler;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.CTransactionEvent;
+import kireiko.dev.anticheat.core.events.MoveEvent;
+import kireiko.dev.anticheat.core.events.SVelocityEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.anticheat.managers.CheckManager;
 import kireiko.dev.millennium.math.Simplification;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.util.Vector;
+
+import static kireiko.dev.anticheat.checks.CheckType.VELOCITY;
+import static kireiko.dev.anticheat.checks.MetricType.VEL_HORIZONTAL;
+import static kireiko.dev.anticheat.checks.MetricType.VEL_JUMP_AIR;
+import static kireiko.dev.anticheat.checks.MetricType.VEL_JUMP_BASIC;
 
 public final class VelocityCheck implements PacketCheckHandler {
     private static final Pattern pattern = Pattern.compile("(?i)(.*(snow|step|frame|table|water|lava|web|slab|stair|ladder|vine|waterlily|wall|carpet|fence|rod|bed|skull|pot|hopper|door|bars|piston|lily).*)");
@@ -130,10 +137,12 @@ public final class VelocityCheck implements PacketCheckHandler {
                     if ((!this.profile.isGround() && isOnGroundFrom)) {
                         // time for horizontal flag
                         if (total > 0.2 * multi) {
-                            this.flag("Velocity", "Horizontal", "[Air] " + total, 0.0f, 14);
+                            this.punish("[Air] " + total, 0.0f, 14);
+                            this.flag(VEL_HORIZONTAL, (float) total);
                         }
                     } else if (total > 0.21 * multi) {
-                        this.flag("Velocity", "Horizontal", "[Ground] " + total, 0.0f, 30);
+                        this.punish("[Ground] " + total, 0.0f, 30);
+                        this.flag(VEL_HORIZONTAL, (float) total);
                     }
                 }
                 //this.protocol.bukkit().sendMessage(x + " " + velocity.getX() + " | " + z + " " + velocity.getZ());
@@ -146,8 +155,10 @@ public final class VelocityCheck implements PacketCheckHandler {
                 } else {
                     // time for vertical flag
                     if (this.velocity.getY() != 0.003) {
-                        this.flag("Velocity", "Vertical", "diff=" + r(Math.abs(velocity.getY() - mostCloseYMotion))
+                        double r = r(Math.abs(velocity.getY() - mostCloseYMotion));
+                        this.punish("diff=" + r
                                 + ((totalVlAtY > 12) ? " [Basic]" : " [JumpReset]"), 0.0f, totalVlAtY);
+                        this.flag(totalVlAtY > 12 ? VEL_JUMP_BASIC : VEL_JUMP_AIR, (float) r);
                     }
                     this.velocity = null;
                 }
@@ -177,14 +188,18 @@ public final class VelocityCheck implements PacketCheckHandler {
         return false;
     }
 
-    private void flag(final String check, final String component, final String info, final float m, float vl) {
+    private void punish(final String info, final float m, float vl) {
         this.vl += vl;
         float vlLimit = ((Number) localCfg.get("buffer")).floatValue() * 10f;
         if (this.vl > vlLimit) {
-            this.profile.punish(check, component, info, m);
+            this.profile.punish(CheckType.VELOCITY, info, m);
             //SimulationFlagService.getFlags().add(new SimulationFlagService.Flag(profile, from, velocity));
             this.vl = vlLimit - 10;
         }
+    }
+
+    private void flag(final MetricType component, float value) {
+        profile.flag(VELOCITY, component, value);
     }
 
     private boolean isJumpReset(double v) {

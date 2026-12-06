@@ -1,15 +1,15 @@
 package kireiko.dev.anticheat.checks.aim.heuristic;
 
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.RotationEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
+import kireiko.dev.anticheat.checks.CheckType;
 import kireiko.dev.anticheat.checks.aim.AimHeuristicCheck;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.RotationEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.millennium.math.Simplification;
 import kireiko.dev.millennium.math.Statistics;
 import kireiko.dev.millennium.vectors.Vec2;
-
-import java.util.*;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 public final class AimBasicCheck implements HeuristicComponent {
     private final AimHeuristicCheck check;
@@ -35,7 +35,7 @@ public final class AimBasicCheck implements HeuristicComponent {
         if (randomizerFlawVl > 0 && (((event.getDelta().getY() > 1.5f || event.getDelta().getX() > 3.0f)
                 && (profile.getTo().getPitch() == 0
                 || profile.getTo().getPitch() % 0.01f == 0)))) {
-            profile.punish("Aim", "Randomizer", "[Heuristic] Randomizer flaw", (randomizerFlawVl) / 10f);
+            profile.punish(CheckType.AIM_BASIC_FLAW, "[Heuristic] Randomizer flaw", (randomizerFlawVl) / 10f);
         }
         if (this.rawRotations.size() >= 10) checkDefaultAim();
     }
@@ -139,15 +139,15 @@ public final class AimBasicCheck implements HeuristicComponent {
                 if (streak > 2) addNewPunish("pattern(snap)", getNumCfg("pattern(snap)_addLocalVl"));
             } else streak = 0;
             if (this.vl > ((Number) localCfg.get("localVl_limit(component)")).intValue()) {
-                this.check.getProfile().punish("Aim", "Heuristic", "[Component] " + this.reason,
-                                getNumCfg("addGlobalVl(component)") / 10);
+                this.check.getProfile().punish(CheckType.AIM_BASIC_STREAK, "[Component] " + this.reason,
+                                               getNumCfg("addGlobalVl(component)") / 10);
                 this.check.getProfile().setAttackBlockToTime(System.currentTimeMillis()
                                 + ((Number) localCfg.get("hitCancelTimeMS(component)")).longValue());
                 this.vl = 360;
             }
             if (this.vlL2 > ((Number) localCfg.get("localVl_limit(interpolation)")).intValue()) {
-                this.check.getProfile().punish("Aim", "Flaw", "[Flaw] Interpolation",
-                                getNumCfg("addGlobalVl(interpolation)") / 10);
+                this.check.getProfile().punish(CheckType.AIM_BASIC_INTERP, "[Flaw] Interpolation",
+                                               getNumCfg("addGlobalVl(interpolation)") / 10);
                 this.check.getProfile().setAttackBlockToTime(System.currentTimeMillis()
                                 + ((Number) localCfg.get("hitCancelTimeMS(interpolation)")).longValue());
                 this.vlL2 -= 65;

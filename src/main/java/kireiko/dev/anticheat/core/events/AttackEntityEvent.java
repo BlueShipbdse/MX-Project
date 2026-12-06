@@ -1,4 +1,4 @@
-package kireiko.dev.anticheat.api.events;
+package kireiko.dev.anticheat.core.events;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

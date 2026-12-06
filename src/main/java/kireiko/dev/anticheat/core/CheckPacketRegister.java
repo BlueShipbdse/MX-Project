@@ -1,9 +1,8 @@
-package kireiko.dev.anticheat.api;
-
-import lombok.Getter;
+package kireiko.dev.anticheat.core;
 
 import java.util.HashSet;
 import java.util.Set;
+import lombok.Getter;
 
 public final class CheckPacketRegister {
 

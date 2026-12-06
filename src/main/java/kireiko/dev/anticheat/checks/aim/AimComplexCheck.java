@@ -2,16 +2,19 @@ package kireiko.dev.anticheat.checks.aim;
 
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
-import kireiko.dev.anticheat.api.PacketCheckHandler;
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.AttackEntityEvent;
-import kireiko.dev.anticheat.api.events.RotationEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import kireiko.dev.anticheat.core.PacketCheckHandler;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.AttackEntityEvent;
+import kireiko.dev.anticheat.core.events.RotationEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.anticheat.managers.CheckManager;
 import kireiko.dev.millennium.math.Statistics;
 import kireiko.dev.millennium.vectors.Pair;
 import kireiko.dev.millennium.vectors.Vec2;
 import kireiko.dev.millennium.vectors.Vec2f;
+
+import static kireiko.dev.anticheat.checks.CheckType.*;
+import static kireiko.dev.anticheat.checks.MetricType.*;
 
 public final class AimComplexCheck implements PacketCheckHandler {
     private final List<Float> buffer;
@@ -113,8 +116,10 @@ public final class AimComplexCheck implements PacketCheckHandler {
                     final float vl = ((Number) localCfg.get("addGlobalVl(entropy)")).floatValue() / 10f;
                     final long cancel = ((Number) localCfg.get("hitCancelTimeMS(entropy)")).longValue();
                     if (cancel > 0 || vl > 0) {
-                        profile.punish("Aim", "Entropy",
-                                        "[Analysis] Perfect shannon entropy " + shannonYaw, vl);
+                        profile.punish(AIM_COMPLEX_PERFECT,
+                                       "[Analysis] Perfect shannon entropy " + shannonYaw, vl);
+                        profile.flag(AIM_COMPLEX_PERFECT, PITCH, (float) shannonPitch);
+                        profile.flag(AIM_COMPLEX_PERFECT, YAW, (float) shannonYaw);
                         profile.setAttackBlockToTime(System.currentTimeMillis() + cancel);
                     }
                     this.buffer.set(11, (float) (vlLimit - 1));
@@ -130,8 +135,10 @@ public final class AimComplexCheck implements PacketCheckHandler {
                     final float vl = ((Number) localCfg.get("addGlobalVl(entropy)")).floatValue() / 10f;
                     final long cancel = ((Number) localCfg.get("hitCancelTimeMS(entropy)")).longValue();
                     if (cancel > 0 || vl > 0) {
-                        profile.punish("Aim", "Entropy",
-                                        "[Analysis] Similar shannon entropy " + shannonYaw, vl);
+                        profile.punish(AIM_COMPLEX_SIMILAR,
+                                       "[Analysis] Similar shannon entropy " + shannonYaw, vl);
+                        profile.flag(AIM_COMPLEX_SIMILAR, PITCH, (float) shannonYaw);
+                        profile.flag(AIM_COMPLEX_SIMILAR, YAW, (float) shannonPitch);
                         profile.setAttackBlockToTime(System.currentTimeMillis() + cancel);
                     }
                     this.buffer.set(12, (float) (vlLimit - 1));
@@ -147,8 +154,11 @@ public final class AimComplexCheck implements PacketCheckHandler {
                     final float vl = ((Number) localCfg.get("addGlobalVl(distinct)")).floatValue() / 10f;
                     final long cancel = ((Number) localCfg.get("hitCancelTimeMS(distinct)")).longValue();
                     if (cancel > 0 || vl > 0) {
-                        profile.punish("Aim", "Distinct",
-                                        "[Flaw] Invalid distinct" + "(" + disX + "/" + x.size() + "); avg (" + average + ")" , vl);
+                        profile.punish(AIM_COMPLEX_DISTINCT,
+                                       "[Flaw] Invalid distinct" + "(" + disX + "/" + x.size() + "); avg (" + average + ")" , vl);
+                        profile.flag(AIM_COMPLEX_DISTINCT, DISTINCT, disX);
+                        profile.flag(AIM_COMPLEX_DISTINCT, COUNT, x.size());
+                        profile.flag(AIM_COMPLEX_DISTINCT, AVERAGE, (float) average);
                         profile.setAttackBlockToTime(System.currentTimeMillis() + cancel);
                     }
                     this.increaseBuffer(9, -0.5f);
@@ -207,8 +217,9 @@ public final class AimComplexCheck implements PacketCheckHandler {
                             this.increaseBuffer(5, (Statistics.getAverage(x) < 2.2) ? 0 : (xDev < 2) ? 1.5f : 1.0f);
                             profile.debug("&7Machine Heart: " + this.buffer.get(5));
                             if (this.buffer.get(5) >= 7.0f) {
-                                profile.punish("Aim", "MachineHeart",
-                                        "Machine Heart " + (int) xDev, 2.5f);
+                                profile.punish(AIM_COMPLEX_SPIKES,
+                                               "Machine Heart " + (int) xDev, 2.5f);
+                                profile.flag(AIM_COMPLEX_SPIKES, S_DEVIATION, (float) xDev);
 
                                 this.buffer.set(5, 6.0f);
                             }
@@ -233,7 +244,9 @@ public final class AimComplexCheck implements PacketCheckHandler {
                         final float vl = ((Number) localCfg.get("addGlobalVl(randomizer)")).floatValue() / 10f;
                         final long cancel = ((Number) localCfg.get("hitCancelTimeMS(randomizer)")).longValue();
                         if (cancel > 0 || vl > 0) {
-                            profile.punish("Aim", "Randomizer", "[Analysis] Randomizer flaw " + "(" + min + "/" + max + ")", vl);
+                            profile.punish(AIM_COMPLEX_RANDOMIZER, "[Analysis] Randomizer flaw " + "(" + min + "/" + max + ")", vl);
+                            profile.flag(AIM_COMPLEX_RANDOMIZER, MIN, (float) min);
+                            profile.flag(AIM_COMPLEX_RANDOMIZER, MAX, (float) max);
                             profile.setAttackBlockToTime(System.currentTimeMillis() + cancel);
                         }
                         this.buffer.set(4, vlLimit - 1);

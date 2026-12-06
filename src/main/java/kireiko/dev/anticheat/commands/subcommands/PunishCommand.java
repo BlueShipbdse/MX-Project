@@ -1,14 +1,13 @@
 package kireiko.dev.anticheat.commands.subcommands;
 
 import com.google.common.collect.ImmutableList;
+import java.util.List;
 import kireiko.dev.anticheat.MX;
-import kireiko.dev.anticheat.api.data.PlayerContainer;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
 import kireiko.dev.anticheat.commands.MXSubCommand;
+import kireiko.dev.anticheat.core.data.PlayerContainer;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
 
 public final class PunishCommand extends MXSubCommand {
 
@@ -48,7 +47,7 @@ public final class PunishCommand extends MXSubCommand {
             sender.sendMessage("§cPlayer not found... Sorry!");
             return true;
         }
-        playerProfile.punish("Skill issue", "Bad guy", "Punish (Staff)", 999.0f);
+        playerProfile.punish("Skill issue", "Punish (Staff)", 999.0f);
         sender.sendMessage("§aPunished " + playerProfile.getPlayer().getName() + "!");
         return true;
     }

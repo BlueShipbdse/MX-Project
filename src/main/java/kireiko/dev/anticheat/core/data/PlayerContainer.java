@@ -1,15 +1,14 @@
-package kireiko.dev.anticheat.api.data;
-
-import kireiko.dev.anticheat.api.player.PlayerProfile;
-import kireiko.dev.anticheat.core.AsyncScheduler;
-import kireiko.dev.anticheat.utils.LogUtils;
-import lombok.Getter;
-import org.bukkit.entity.Player;
-import org.jetbrains.annotations.Nullable;
+package kireiko.dev.anticheat.core.data;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import kireiko.dev.anticheat.core.AsyncScheduler;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
+import kireiko.dev.anticheat.utils.LogUtils;
+import lombok.Getter;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
 public final class PlayerContainer {
 
@@ -35,9 +34,6 @@ public final class PlayerContainer {
             profile.getLogs().clear();
         }
         uuidPlayerProfileMap.remove(player.getUniqueId());
-        if (profile.getBanAnimInfo() != null && !profile.isIgnoreExitBan()) {
-            profile.forcePunish(profile.getBanAnimInfo().getX(), profile.getBanAnimInfo().getY());
-        }
     }
 
     @Nullable

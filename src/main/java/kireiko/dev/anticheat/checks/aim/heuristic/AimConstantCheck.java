@@ -1,14 +1,14 @@
 package kireiko.dev.anticheat.checks.aim.heuristic;
 
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.RotationEvent;
+import java.util.Map;
+import java.util.TreeMap;
+import kireiko.dev.anticheat.checks.CheckType;
 import kireiko.dev.anticheat.checks.aim.AimHeuristicCheck;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.RotationEvent;
 import kireiko.dev.anticheat.utils.ConfigCache;
 import kireiko.dev.millennium.math.Simplification;
 import kireiko.dev.millennium.math.Statistics;
-
-import java.util.Map;
-import java.util.TreeMap;
 
 public final class AimConstantCheck implements HeuristicComponent {
 
@@ -68,7 +68,7 @@ public final class AimConstantCheck implements HeuristicComponent {
                 check.getProfile().debug("&7Aim Constant (1): " + buffer);
                 rating++;
                 if (buffer > getNumCfg("constant(1)_needVl") + 2) {
-                    check.getProfile().punish("Aim", "Heuristic", "Constant rotations (1)", 0.0f);
+                    check.getProfile().punish(CheckType.AIM_CONSTANT_1, "Constant rotations (1)", 0.0f);
                     check.getProfile().setAttackBlockToTime(System.currentTimeMillis() + 4000);
                     buffer = 4;
                 }
@@ -100,7 +100,7 @@ public final class AimConstantCheck implements HeuristicComponent {
                     check.getProfile().debug("&7Aim Constant (2): " + buffer2);
                     rating++;
                     if (buffer2 > getNumCfg("constant(2)_needVl")) {
-                        check.getProfile().punish("Aim", "Heuristic", "Constant rotations (2)", 0.0f);
+                        check.getProfile().punish(CheckType.AIM_CONSTANT_2, "Constant rotations (2)", 0.0f);
                         check.getProfile().setAttackBlockToTime(System.currentTimeMillis() + 4000);
                         buffer2 = 4;
                     }
@@ -134,7 +134,7 @@ public final class AimConstantCheck implements HeuristicComponent {
                     rating++;
                     final float limit = getNumCfg("constant(3)_needVl") + 1;
                     if (buffer3 > ((check.getProfile().calculateSensitivity() < 70) ? limit + 1 : limit)) {
-                        check.getProfile().punish("Aim", "Heuristic", "Constant rotations (3)", 0.0f);
+                        check.getProfile().punish(CheckType.AIM_CONSTANT_3, "Constant rotations (3)", 0.0f);
                         check.getProfile().setAttackBlockToTime(System.currentTimeMillis() + 4000);
                         buffer3 = 0;
                     }

@@ -2,10 +2,10 @@ package kireiko.dev.anticheat.checks.aim.heuristic;
 
 import java.util.Map;
 import java.util.TreeMap;
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.RotationEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
 import kireiko.dev.anticheat.checks.aim.AimHeuristicCheck;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.RotationEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.millennium.vectors.Vec2f;
 
 public final class AimExampleCheck implements HeuristicComponent {

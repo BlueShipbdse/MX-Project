@@ -1,12 +1,11 @@
-package kireiko.dev.anticheat.api.data;
-
-import kireiko.dev.millennium.types.EvictingList;
-import kireiko.dev.millennium.vectors.Vec2f;
+package kireiko.dev.anticheat.core.data;
 
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import kireiko.dev.millennium.types.EvictingList;
+import kireiko.dev.millennium.vectors.Vec2f;
 
 public final class RotationsContainer {
     private static final Map<UUID, List<Vec2f>> uuidPlayerRotationsMap = new ConcurrentHashMap<>();

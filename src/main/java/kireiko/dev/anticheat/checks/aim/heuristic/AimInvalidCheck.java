@@ -1,14 +1,15 @@
 package kireiko.dev.anticheat.checks.aim.heuristic;
 
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.RotationEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
-import kireiko.dev.anticheat.checks.aim.AimHeuristicCheck;
-import kireiko.dev.millennium.math.Statistics;
-import kireiko.dev.millennium.vectors.Vec2f;
-
 import java.util.HashMap;
 import java.util.Map;
+import kireiko.dev.anticheat.checks.CheckType;
+import kireiko.dev.anticheat.checks.MetricType;
+import kireiko.dev.anticheat.checks.aim.AimHeuristicCheck;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.RotationEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
+import kireiko.dev.millennium.math.Statistics;
+import kireiko.dev.millennium.vectors.Vec2f;
 
 public final class AimInvalidCheck implements HeuristicComponent {
     private final AimHeuristicCheck check;
@@ -44,12 +45,14 @@ public final class AimInvalidCheck implements HeuristicComponent {
                 && delta.getX() > 0.5f)) {
             buffer += 20;
             if (buffer > 70) {
-                profile.punish("Aim", "Invalid", "Invalid Pitch " + event.getDelta().getY(), vl);
+                profile.punish(CheckType.AIM_INVALID, "Invalid Pitch " + event.getDelta().getY(), vl);
+                profile.flag(CheckType.AIM_INVALID, MetricType.PITCH, event.getDelta().getY());
                 profile.setAttackBlockToTime(System.currentTimeMillis() + blockTime);
             }
         } else buffer--;
         if (profile.getTo().getPitch() > INVALID_PITCH) {
-            profile.punish("Aim", "Invalid", "Unlimited Pitch " + event.getDelta().getY(), vl);
+            profile.punish(CheckType.AIM_INVALID, "Invalid Pitch " + event.getDelta().getY(), vl);
+            profile.flag(CheckType.AIM_INVALID, MetricType.PITCH, event.getDelta().getY());
             profile.setAttackBlockToTime(System.currentTimeMillis() + blockTime);
         }
     }

@@ -1,9 +1,8 @@
 package kireiko.dev.anticheat.checks.aim.heuristic;
 
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.RotationEvent;
-
 import java.util.Map;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.RotationEvent;
 
 public interface HeuristicComponent {
     void process(final RotationEvent event);

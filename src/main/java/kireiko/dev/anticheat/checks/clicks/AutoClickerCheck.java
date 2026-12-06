@@ -22,10 +22,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
-import kireiko.dev.anticheat.api.PacketCheckHandler;
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.CPacketEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import kireiko.dev.anticheat.MX;
+import kireiko.dev.anticheat.checks.MetricType;
+import kireiko.dev.anticheat.core.PacketCheckHandler;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.CPacketEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.anticheat.managers.CheckManager;
 import kireiko.dev.anticheat.utils.version.VersionUtil;
 import kireiko.dev.millennium.math.Statistics;
@@ -35,6 +37,7 @@ import org.intellij.lang.annotations.MagicConstant;
 import org.jetbrains.annotations.NotNull;
 
 import static com.github.retrooper.packetevents.protocol.packettype.PacketType.Play.Client.*;
+import static kireiko.dev.anticheat.checks.CheckType.AUTO_CLICK;
 
 public final class AutoClickerCheck implements PacketCheckHandler {
     private static final int USE_MAIN = 0;
@@ -277,13 +280,13 @@ public final class AutoClickerCheck implements PacketCheckHandler {
             if (kurtosis <= 0 || Double.isNaN(kurtosis)) {
                 if (kurtosisQuery) {
                     profile.punish(
-                            "AutoClicker",
-                            "Kurtosis",
+                            AUTO_CLICK,
                             (left
                              ? "Left Click "
                              : "Right Click ") + "Analysis <negative> [" + kurtosis + "]" + " => Recorded <data> (" + stack + ")",
                             vl
                     );
+                    profile.flag(AUTO_CLICK, MetricType.KURTOSIS, (float) kurtosis);
                 } else {
                     kurtosisQuery = true;
                 }
@@ -297,7 +300,9 @@ public final class AutoClickerCheck implements PacketCheckHandler {
                     if (!entropyQuery) {
                         entropyQuery = true;
                     } else {
-                        profile.punish("AutoClicker", "Entropy", (left ? "Left Click " : "Right Click ") + "Analysis <min> (" + jiff + ") => " + min + " => Recorded <data> (" + stack + ")", vl);
+                        profile.punish(AUTO_CLICK, (left ? "Left Click " : "Right Click ") + "Analysis <min> (" + jiff + ") => " + min + " => Recorded <data> (" + stack + ")", vl);
+                        profile.flag(AUTO_CLICK, MetricType.MIN, (float) min);
+                        profile.flag(AUTO_CLICK, MetricType.MAX, (float) max);
                     }
                 } else {
                     entropyQuery = false;

@@ -2,14 +2,18 @@ package kireiko.dev.anticheat.checks.aim;
 
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
-import kireiko.dev.anticheat.api.PacketCheckHandler;
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.AttackEntityEvent;
-import kireiko.dev.anticheat.api.events.RotationEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import kireiko.dev.anticheat.checks.MetricType;
+import kireiko.dev.anticheat.core.PacketCheckHandler;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.AttackEntityEvent;
+import kireiko.dev.anticheat.core.events.RotationEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.anticheat.managers.CheckManager;
 import kireiko.dev.millennium.math.Statistics;
 import kireiko.dev.millennium.vectors.Vec2f;
+
+import static kireiko.dev.anticheat.checks.CheckType.AIM_ANALYSIS;
+import static kireiko.dev.anticheat.checks.CheckType.AIM_ANALYSIS_RAW;
 
 public final class AimAnalysisCheck implements PacketCheckHandler {
     private final List<Float> buffer;
@@ -99,10 +103,11 @@ public final class AimAnalysisCheck implements PacketCheckHandler {
                     if (avg < 0.95 && normal < 4) {
                         final float vl = ((Number) localCfg.get("addGlobalVl(longterm)")).floatValue() / 10f;
                         if (vl > 0) {
-                            this.profile.punish("Aim", "Analysis", "Long term analysis (average rank: " + avg + ", normal: " + normal + " /10)", vl);
+                            this.profile.punish(AIM_ANALYSIS, "Long term analysis (average rank: " + avg + ", normal: " + normal + " /10)", vl);
+                            this.profile.flag(AIM_ANALYSIS, MetricType.AVERAGE, (float) avg);
+                            this.profile.flag(AIM_ANALYSIS, MetricType.RANK, (float) normal);
                         }
                     }
-                    //profile.getPlayer().sendMessage("avg: " + avg + " | distinct: " + normal);
 
                     longTermAnalysis.clear();
                 }
@@ -141,7 +146,8 @@ public final class AimAnalysisCheck implements PacketCheckHandler {
                             if (!query) {
                                 query = true;
                             } else {
-                                this.profile.punish("Aim", "Linear", "[Analysis] Invalid outliers "
+                                this.profile.punish(
+                                        AIM_ANALYSIS_RAW, "[Analysis] Invalid outliers "
                                                 + Arrays.toString(outliers5.toArray()), vl);
                             }
                         }
@@ -161,7 +167,8 @@ public final class AimAnalysisCheck implements PacketCheckHandler {
                             if (this.buffer.get(1) >= limit) {
                                 final float vl = ((Number) localCfg.get("addGlobalVl(rank)")).floatValue() / 10f;
                                 if (vl > 0) {
-                                    this.profile.punish("Aim", "Rank", "[Analysis] Incorrect rank " + distinctRank, vl);
+                                    this.profile.punish(AIM_ANALYSIS_RAW, "[Analysis] Incorrect rank " + distinctRank, vl);
+                                    this.profile.flag(AIM_ANALYSIS_RAW, MetricType.RANK, distinctRank);
                                 }
                                 this.buffer.set(1, limit - 1);
                             }

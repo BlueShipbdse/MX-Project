@@ -1,8 +1,7 @@
-package kireiko.dev.anticheat.api;
-
-import kireiko.dev.anticheat.api.data.ConfigLabel;
+package kireiko.dev.anticheat.core;
 
 import java.util.Map;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
 
 public interface PacketCheckHandler extends Cloneable {
     void event(Object event);

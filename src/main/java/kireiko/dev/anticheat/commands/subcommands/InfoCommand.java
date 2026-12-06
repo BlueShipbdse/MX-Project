@@ -1,17 +1,16 @@
 package kireiko.dev.anticheat.commands.subcommands;
 
 import com.google.common.collect.ImmutableList;
+import java.util.List;
 import kireiko.dev.anticheat.MX;
-import kireiko.dev.anticheat.api.data.PlayerContainer;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
 import kireiko.dev.anticheat.commands.MXSubCommand;
+import kireiko.dev.anticheat.core.data.PlayerContainer;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.millennium.math.Simplification;
 import kireiko.dev.millennium.math.Statistics;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
 
 import static kireiko.dev.anticheat.utils.MessageUtils.wrapColors;
 

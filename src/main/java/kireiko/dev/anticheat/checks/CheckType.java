@@ -20,11 +20,19 @@ public enum CheckType {
     AIM_IQR_IMPOSSIBLE("Aim IQR Improbable", "Aiqri"),
     AIM_ANALYSIS("Aim Analysis", "Aan"),
     AIM_ANALYSIS_RAW("Aim Analysis Rank", "Aanr"),
+    AIM_BASIC_FLAW("Aim Basic Flaw", "Abf"),
+    AIM_BASIC_STREAK("Aim Basic Streak", "Abs"),
+    AIM_BASIC_INTERP("Aim Basic Interpolation", "Abi"),
     AIM_COMPLEX_PERFECT("Aim Complex Entropy Perfect", "Acep"),
     AIM_COMPLEX_SIMILAR("Aim Complex Entropy Similar", "Aces"),
     AIM_COMPLEX_DISTINCT("Aim Complex Distinct", "Acd"),
     AIM_COMPLEX_SPIKES("Aim Complex Spikes", "Acs"),
-    AIM_COMPLEX_RANDOMIZER("Aim Complex Randomizer", "Acr")
+    AIM_COMPLEX_RANDOMIZER("Aim Complex Randomizer", "Acr"),
+    AIM_CONSTANT_1("Aim Constant Type 1", "Ac1"),
+    AIM_CONSTANT_2("Aim Constant Type 2", "Ac2"),
+    AIM_CONSTANT_3("Aim Constant Type 3", "Ac3"),
+    AIM_INVALID("Aim Invalid Pitch", "aip"),
+
     ;
     private final @NotNull String longName;
     private final @NotNull String shortName;

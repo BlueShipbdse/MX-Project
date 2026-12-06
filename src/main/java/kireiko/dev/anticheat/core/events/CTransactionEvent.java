@@ -1,6 +1,6 @@
-package kireiko.dev.anticheat.api.events;
+package kireiko.dev.anticheat.core.events;
 
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 
 public final class CTransactionEvent {
 

@@ -1,10 +1,9 @@
-package kireiko.dev.anticheat.api.player;
+package kireiko.dev.anticheat.core.player;
 
+import java.util.*;
 import kireiko.dev.millennium.math.Statistics;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.*;
 
 public final class SensitivityProcessor {
 

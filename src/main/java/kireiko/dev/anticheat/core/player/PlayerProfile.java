@@ -1,19 +1,21 @@
-package kireiko.dev.anticheat.api.player;
+package kireiko.dev.anticheat.core.player;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import kireiko.dev.anticheat.MX;
-import kireiko.dev.anticheat.api.CheckPacketRegister;
-import kireiko.dev.anticheat.api.PacketCheckHandler;
-import kireiko.dev.anticheat.api.events.MXFlagEvent;
+import kireiko.dev.anticheat.api.service.checks.ChecksService;
+import kireiko.dev.anticheat.checks.CheckType;
+import kireiko.dev.anticheat.checks.MetricType;
+import kireiko.dev.anticheat.core.CheckPacketRegister;
+import kireiko.dev.anticheat.core.PacketCheckHandler;
+import kireiko.dev.anticheat.core.events.MXFlagEvent;
 import kireiko.dev.anticheat.managers.CheckManager;
 import kireiko.dev.anticheat.utils.ConfigCache;
 import kireiko.dev.anticheat.utils.MessageUtils;
 import kireiko.dev.millennium.math.Statistics;
 import kireiko.dev.millennium.types.EvictingList;
-import kireiko.dev.millennium.vectors.Pair;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -46,8 +48,6 @@ public final class PlayerProfile {
     private float vl;
     private long attackBlockToTime, lastTeleport = 0;
     private boolean alerts, debug, ignoreExitBan, ignoreFirstTick = true;
-    private Pair<String, String> banAnimInfo;
-    private Pair<Location, Location> banAnimPositions;
     private final Object instance;
 
     public PlayerProfile(Player player) {
@@ -56,61 +56,59 @@ public final class PlayerProfile {
         this.instance = this;
     }
 
-    public void punish(final String check, final String component, final String info, final float m) {
+    public void flag(final CheckType check, final MetricType metric, final float value) {
+        MXFlagEvent event = new MXFlagEvent(this.player, check, metric, value);
+        Bukkit.getPluginManager().callEvent(event);
+        if (event.isCancelled()) {
+            return;
+        }
+
+        MX.getInstance().getChecksService().addCheck(this, check, metric, value);
+    }
+
+    /**
+     *
+     * @deprecated To be migrated to {@link punish(CheckType, String, float)}.
+     */
+    @Deprecated(forRemoval = true)
+    public void punish(final String check, final String info, final float m) {
+        try {
+            punish(CheckType.valueOf(check.toUpperCase()), info, m);
+        } catch (IllegalArgumentException ignored) {}
+    }
+
+    public void punish(final CheckType check, final String info, final float m) {
         if (!ConfigCache.BYPASS.equalsIgnoreCase("none")
                 && this.player.hasPermission(ConfigCache.BYPASS)) {
             return;
         }
-        // this.vl += 10.0f * m;
-        final float tempVl = this.vl + 10.0f * m;
-        final double vlLimit = ConfigCache.VL_LIMIT;
-        MXFlagEvent event = new MXFlagEvent(this.player, check, component, info, tempVl, vlLimit);
-        Bukkit.getPluginManager().callEvent(event); // forget to call event?
+        final String checkName = check.getLongName();
+        final float vlToAdd = 10.0f * m;
+        final float tempVl = this.vl + vlToAdd;
+
+        MXFlagEvent event = new MXFlagEvent(this.player, check, MetricType.VL_ADD, tempVl);
+        Bukkit.getPluginManager().callEvent(event);
         if (event.isCancelled()) {
             return;
         }
+
         this.vl = tempVl;
         this.flagCount += (m == 0.0) ? 0 : 1;
         String builder = this.wrapString(ConfigCache.ALERT_MSG
-                .replace("%check%", check)
-                .replace("%component%", component)
+                .replace("%check%", checkName)
+                .replace("%component%", MetricType.VL_ADD.getLongName())
                 .replace("%info%", info));
         MessageUtils.sendMessagesToPlayers(MX.permission, builder);
-        if (ConfigCache.LOG_IN_FILES) {
-            logs.add("[" + MessageUtils.getDate() + "] "
-                    + this.getPlayer().getName()
-                    + " >> " + check + " (" + component + ") " + info + " ["
-                    + ((int) this.vl) + "/"
-                    + ConfigCache.VL_LIMIT
-                    + "]");
-        }
-        if (this.vl >= vlLimit) {
-            forcePunish(check, info);
-        } else if (this.vl >= vlLimit / 1.8) {
-            if (flagCount > 2 && !ConfigCache.SUSPECTED.isEmpty()) {
-                MessageUtils.sendMessagesToPlayersNative(
-                        MX.permissionHead + "personal",
-                        MX.permission,
-                        this.wrapString(ConfigCache.SUSPECTED
-                                .replace("%check%", check)
-                                .replace("%info%", info))
-                );
-                this.flagCount = 0;
-            }
-        } else if (flagCount == 2 && !ConfigCache.UNUSUAL.isEmpty()) {
-            MessageUtils.sendMessagesToPlayersNative(
-                    MX.permissionHead + "personal",
-                    MX.permission,
-                    this.wrapString(ConfigCache.UNUSUAL
-                            .replace("%check%", check)
-                            .replace("%info%", info))
-            );
-        }
+
+        MX.getInstance().getChecksService().modifyVL(this, check, ChecksService.VLBehavior.ADD, vlToAdd);
     }
 
     public void fade(float vl) {
-        this.vl -= vl;
-        if (this.vl < 0) this.vl = 0;
+        if (vl >= 0) {
+            if (vl > this.vl) vl = this.vl;
+            this.vl -= vl;
+            MX.getInstance().getChecksService().modifyVL(this, CheckType.PLUGIN, ChecksService.VLBehavior.SUBTRACT, vl);
+        }
     }
 
     @SneakyThrows

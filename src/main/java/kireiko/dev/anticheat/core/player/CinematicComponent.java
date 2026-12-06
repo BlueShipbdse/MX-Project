@@ -1,11 +1,11 @@
-package kireiko.dev.anticheat.api.player;
+package kireiko.dev.anticheat.core.player;
 
 import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import kireiko.dev.anticheat.api.events.RotationEvent;
+import kireiko.dev.anticheat.core.events.RotationEvent;
 import kireiko.dev.anticheat.utils.GraphUtil;
 import kireiko.dev.millennium.math.Statistics;
 

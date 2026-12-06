@@ -1,13 +1,13 @@
 package kireiko.dev.anticheat.checks.aim;
 
 import java.util.*;
-import kireiko.dev.anticheat.api.PacketCheckHandler;
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.AttackEntityEvent;
-import kireiko.dev.anticheat.api.events.NoRotationEvent;
-import kireiko.dev.anticheat.api.events.RotationEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
 import kireiko.dev.anticheat.checks.aim.heuristic.*;
+import kireiko.dev.anticheat.core.PacketCheckHandler;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.AttackEntityEvent;
+import kireiko.dev.anticheat.core.events.NoRotationEvent;
+import kireiko.dev.anticheat.core.events.RotationEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.anticheat.managers.CheckManager;
 import kireiko.dev.millennium.vectors.Vec2f;
 import lombok.Getter;

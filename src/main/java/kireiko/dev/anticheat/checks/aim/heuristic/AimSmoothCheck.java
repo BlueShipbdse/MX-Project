@@ -1,10 +1,10 @@
 package kireiko.dev.anticheat.checks.aim.heuristic;
 
 import java.util.*;
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.RotationEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
 import kireiko.dev.anticheat.checks.aim.AimHeuristicCheck;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.RotationEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.millennium.math.Euler;
 import kireiko.dev.millennium.math.Statistics;
 import kireiko.dev.millennium.vectors.Vec2f;
@@ -45,7 +45,7 @@ public final class AimSmoothCheck implements HeuristicComponent {
                     float prePrev = 999;
                     for (float f : jiff) {
                         if (f == 0.0 && prev == 0.0 && prePrev == 0) {
-                            profile.punish("Aim", "Smooth", "Invalid smoothing " + Arrays.toString(jiff.toArray()), getNumCfg("addGlobalVl") / 10);
+                            profile.punish("Aim", "Invalid smoothing " + Arrays.toString(jiff.toArray()), getNumCfg("addGlobalVl") / 10);
                             break;
                         }
                         prePrev = prev;

@@ -10,9 +10,9 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientAt
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import java.util.Collections;
 import kireiko.dev.anticheat.MX;
-import kireiko.dev.anticheat.api.data.PlayerContainer;
-import kireiko.dev.anticheat.api.events.AttackEntityEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import kireiko.dev.anticheat.core.data.PlayerContainer;
+import kireiko.dev.anticheat.core.events.AttackEntityEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.anticheat.utils.ConfigCache;
 import kireiko.dev.anticheat.utils.ProtocolUtil;
 import kireiko.dev.anticheat.utils.cache.EntityCache;
@@ -70,7 +70,6 @@ public final class EntityAttackListener extends PacketListener {
                     });
                 }
                 profile.debug("Entity interact packet blocked");
-                MX.blockedPerMinuteCount++;
             }
         }
         AttackEntityEvent e = new AttackEntityEvent(entity, attack, entityId, false);
@@ -78,7 +77,6 @@ public final class EntityAttackListener extends PacketListener {
         if (e.isCancelled()) {
             event.setCancelled(true);
             profile.debug("Entity interact packet blocked after checking");
-            MX.blockedPerMinuteCount++;
         }
     }
 }

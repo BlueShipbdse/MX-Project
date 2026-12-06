@@ -1,10 +1,10 @@
 package kireiko.dev.anticheat.checks.movement;
 
 import java.util.*;
-import kireiko.dev.anticheat.api.PacketCheckHandler;
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.RotationEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import kireiko.dev.anticheat.core.PacketCheckHandler;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.RotationEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.anticheat.managers.CheckManager;
 import kireiko.dev.millennium.math.Simplification;
 import kireiko.dev.millennium.math.Statistics;
@@ -13,6 +13,8 @@ import kireiko.dev.millennium.vectors.Vec2;
 import kireiko.dev.millennium.vectors.Vec2f;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+
+import static kireiko.dev.anticheat.checks.CheckType.MOVEMENT;
 
 public class BaritoneCheck implements PacketCheckHandler {
 
@@ -103,7 +105,7 @@ public class BaritoneCheck implements PacketCheckHandler {
                 if (strangePitch && invalidDistinct && validSum) {
                     buffer += 3;
                     if (buffer > 5) {
-                        profile.punish("Movement", "Baritone", "Machine-like rotations" +
+                        profile.punish(MOVEMENT, "Machine-like rotations" +
                                                         " [minV: " + Simplification.scaleVal(minV, 3)
                                                         + ", maxV: " + Simplification.scaleVal(maxV, 3)
                                                         + ", minH: " + Simplification.scaleVal(minH, 3)
@@ -155,7 +157,7 @@ public class BaritoneCheck implements PacketCheckHandler {
                         );
 
         if (constCondition && deltaCondition) {
-            profile.punish("Movement", "Baritone", "Machine-like rotations (long)"
+            profile.punish(MOVEMENT, "Machine-like rotations (long)"
                                             + "[constV: " + constVariance + "]" +
                                             ", [constAvg: " + constAvg + "]" +
                                             ", [xAvg: " + xAvg + ", yAvg: " + yAvg + "]" +

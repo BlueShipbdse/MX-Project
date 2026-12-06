@@ -1,5 +1,7 @@
-package kireiko.dev.anticheat.api.events;
+package kireiko.dev.anticheat.core.events;
 
+import kireiko.dev.anticheat.checks.CheckType;
+import kireiko.dev.anticheat.checks.MetricType;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.entity.Player;
@@ -10,25 +12,21 @@ import org.jetbrains.annotations.NotNull;
 
 @Getter
 public final class MXFlagEvent extends Event implements Cancellable {
-
     private static final HandlerList handlers = new HandlerList();
+
     private final Player player;
-    private final String check;
-    private final String component;
-    private final String info;
+    private final CheckType check;
+    private final MetricType metric;
     private final float vl;
-    private final double vlLimit;
     @Setter
     private boolean cancelled;
 
-    public MXFlagEvent(Player player, String check, String component, String info, float vl, double vlLimit) {
+    public MXFlagEvent(Player player, CheckType check, MetricType metric, float vl) {
         super(true);
         this.player = player;
         this.check = check;
-        this.component = component;
-        this.info = info;
+        this.metric = metric;
         this.vl = vl;
-        this.vlLimit = vlLimit;
     }
 
     @SuppressWarnings("unused")

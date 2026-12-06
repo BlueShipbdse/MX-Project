@@ -4,9 +4,9 @@ import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import java.util.Set;
-import kireiko.dev.anticheat.api.data.PlayerContainer;
-import kireiko.dev.anticheat.api.events.CPacketEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import kireiko.dev.anticheat.core.data.PlayerContainer;
+import kireiko.dev.anticheat.core.events.CPacketEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import org.jspecify.annotations.NonNull;
 
 public final class OmniPacketListener extends PacketListener {

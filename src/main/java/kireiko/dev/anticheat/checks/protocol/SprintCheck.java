@@ -3,13 +3,16 @@ package kireiko.dev.anticheat.checks.protocol;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientEntityAction;
 import java.util.Map;
 import java.util.TreeMap;
-import kireiko.dev.anticheat.api.PacketCheckHandler;
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.AttackEntityEvent;
-import kireiko.dev.anticheat.api.events.EntityActionEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import kireiko.dev.anticheat.checks.MetricType;
+import kireiko.dev.anticheat.core.PacketCheckHandler;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.AttackEntityEvent;
+import kireiko.dev.anticheat.core.events.EntityActionEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.anticheat.managers.CheckManager;
 import org.bukkit.entity.Player;
+
+import static kireiko.dev.anticheat.checks.CheckType.SPRINT;
 
 public class SprintCheck implements PacketCheckHandler {
     private final PlayerProfile profile;
@@ -60,8 +63,9 @@ public class SprintCheck implements PacketCheckHandler {
                         Goofy KillAura Zero's flaw
                         Detect invalid sprint deviation
                          */
-                        profile.punish("Sprint", "Invalid", "[Flaw] Zero's sprint",
+                        profile.punish(SPRINT, "[Flaw] Zero's sprint",
                                         ((Number) localCfg.get("addGlobalVl")).floatValue() / 10f);
+                        profile.flag(SPRINT, MetricType.INVALID_SPRINT, zeros);
                         this.zeros -= 6;
                     }
                 } else {

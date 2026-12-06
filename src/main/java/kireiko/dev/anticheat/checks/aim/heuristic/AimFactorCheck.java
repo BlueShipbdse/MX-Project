@@ -1,16 +1,16 @@
 package kireiko.dev.anticheat.checks.aim.heuristic;
 
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.RotationEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import kireiko.dev.anticheat.checks.aim.AimHeuristicCheck;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.RotationEvent;
 import kireiko.dev.millennium.math.Simplification;
 import kireiko.dev.millennium.math.Statistics;
 import kireiko.dev.millennium.types.EvictingList;
-import kireiko.dev.millennium.vectors.Pair;
 import kireiko.dev.millennium.vectors.Vec2f;
-
-import java.util.*;
 
 public final class AimFactorCheck implements HeuristicComponent {
     private final AimHeuristicCheck check;
@@ -72,7 +72,7 @@ public final class AimFactorCheck implements HeuristicComponent {
                 buffer += localVl;
                 check.getProfile().debug("&7Factor analysis: " + Arrays.toString(stack.toArray()) + " (" + buffer + ")");
                 if (buffer >= bufferLimit) {
-                    check.getProfile().punish("Aim", "Factor", "Factor analysis ("
+                    check.getProfile().punish("Aim", "Factor analysis ("
                                     + centre + "/" + Simplification.scaleVal(stack.get(0) + stack.get(2), 2) + ")", vl);
                     buffer = bufferLimit - 1;
                 }

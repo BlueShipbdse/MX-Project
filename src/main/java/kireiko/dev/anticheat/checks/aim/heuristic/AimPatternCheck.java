@@ -1,12 +1,11 @@
 package kireiko.dev.anticheat.checks.aim.heuristic;
 
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.RotationEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
-import kireiko.dev.anticheat.checks.aim.AimHeuristicCheck;
-import kireiko.dev.millennium.vectors.Vec2f;
-
 import java.util.*;
+import kireiko.dev.anticheat.checks.aim.AimHeuristicCheck;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.RotationEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
+import kireiko.dev.millennium.vectors.Vec2f;
 
 public final class AimPatternCheck implements HeuristicComponent {
     private final AimHeuristicCheck check;
@@ -71,7 +70,7 @@ public final class AimPatternCheck implements HeuristicComponent {
             if (filteredPatterns.size() > 3)  {
                 flagged = true;
                 if (buffer++ >= vlLimit) {
-                    profile.punish("Aim", "Pattern", "Suspicious patterns: " + filteredPatterns, addGlobalVl);
+                    profile.punish("Aim", "Suspicious patterns: " + filteredPatterns, addGlobalVl);
                     profile.setAttackBlockToTime(System.currentTimeMillis() + blockTime);
                     buffer -= 1;
                 }
@@ -111,7 +110,7 @@ public final class AimPatternCheck implements HeuristicComponent {
                     if ((x > 1.0 || y > 1.0) && (x > 0.26 && y > 0.26)) {
                         flagged = true;
                         if (buffer++ >= vlLimit) {
-                            profile.punish("Aim", "Pattern", "Suspicious pattern: " + vec2f, addGlobalVl);
+                            profile.punish("Aim", "Suspicious pattern: " + vec2f, addGlobalVl);
                             profile.setAttackBlockToTime(System.currentTimeMillis() + blockTime);
                             buffer -= 1f;
                         }

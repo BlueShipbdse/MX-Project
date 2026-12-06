@@ -3,14 +3,20 @@ package kireiko.dev.anticheat.checks.aim;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
-import kireiko.dev.anticheat.api.PacketCheckHandler;
-import kireiko.dev.anticheat.api.data.ConfigLabel;
-import kireiko.dev.anticheat.api.events.AttackEntityEvent;
-import kireiko.dev.anticheat.api.events.RotationEvent;
-import kireiko.dev.anticheat.api.player.PlayerProfile;
+import kireiko.dev.anticheat.checks.MetricType;
+import kireiko.dev.anticheat.core.PacketCheckHandler;
+import kireiko.dev.anticheat.core.data.ConfigLabel;
+import kireiko.dev.anticheat.core.events.AttackEntityEvent;
+import kireiko.dev.anticheat.core.events.RotationEvent;
+import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.anticheat.managers.CheckManager;
 import kireiko.dev.millennium.math.Statistics;
 import kireiko.dev.millennium.vectors.Vec2f;
+
+import static kireiko.dev.anticheat.checks.CheckType.*;
+import static kireiko.dev.anticheat.checks.MetricType.AVERAGE;
+import static kireiko.dev.anticheat.checks.MetricType.BASIC;
+import static kireiko.dev.anticheat.checks.MetricType.Z_FACTOR;
 
 public final class AimStatisticsCheck implements PacketCheckHandler {
     private final List<Float> buffer;
@@ -102,7 +108,8 @@ public final class AimStatisticsCheck implements PacketCheckHandler {
                     final float vlLimit = ((Number) localCfg.get("localVlLimit(iqr)")).floatValue();
                     if (this.buffer.get(8) > vlLimit) {
                         if (cancel > 0 || vl > 0) {
-                            this.profile.punish("Aim", "IQR", "[Statistics] IQR " + iqr, vl);
+                            this.profile.punish(AIM_IQR, "[Statistics] IQR " + iqr, vl);
+                            this.profile.flag(AIM_IQR, BASIC, (float) iqr);
                             this.profile.setAttackBlockToTime(System.currentTimeMillis() + cancel);
                         }
                         this.buffer.set(8, vlLimit - 2f);
@@ -123,10 +130,14 @@ public final class AimStatisticsCheck implements PacketCheckHandler {
             shannonAnalysis.add(Statistics.getShannonEntropy(jiffYaw));
             if (shannonAnalysis.size() > 9) {
                 final Set<Double> uniq = new HashSet<>(shannonAnalysis);
+                final double min = Statistics.getMin(uniq);
+                final double max = Statistics.getMax(uniq);
                 final double diff =
-                        getDifference(Statistics.getMin(uniq), Statistics.getMax(uniq));
-                if (uniq.size() <= 5 && uniq.size() > 3 && diff < 0.38) {
-                    // this.profile.punish("Aim", "[Statistics] AimBot Entropy Heuristic " + uniq.size() + " " + diff, 3.0f);
+                        getDifference(min, max);
+                if (uniq.size() > 3 && diff < 0.38) {
+                    this.profile.flag(AIM_IQR_ENTROPY, MetricType.COUNT, uniq.size());
+                    this.profile.flag(AIM_IQR_ENTROPY, MetricType.MIN, (float) min);
+                    this.profile.flag(AIM_IQR_ENTROPY, MetricType.MAX, (float) max);
                 }
                 shannonAnalysis.clear();
             }
@@ -140,12 +151,15 @@ public final class AimStatisticsCheck implements PacketCheckHandler {
                         jiffPatterns++;
                 }
             }
-            if (jiffPatterns > 2 && Statistics.getAverage(x) > 3.0
+            double average = Statistics.getAverage(x);
+            if (average > 3.0 && jiffPatterns > 2
                     && jiffPatterns != 6 && jiffPatterns != 12 && jiffPatterns != 4) {
                 final float vl = ((Number) localCfg.get("addGlobalVl(bot_pattern)")).floatValue() / 10f;
                 final long cancel = ((Number) localCfg.get("hitCancelTimeMS(bot_pattern)")).longValue();
                 if (vl > 0 || cancel > 0) {
-                    this.profile.punish("Aim", "Pattern", "[Statistics] AimBot pattern " + jiffPatterns, vl);
+                    this.profile.punish(AIM_IQR_PATTERN,"[Statistics] AimBot pattern " + jiffPatterns, vl);
+                    this.profile.flag(AIM_IQR_PATTERN, BASIC, jiffPatterns);
+                    this.profile.flag(AIM_IQR_PATTERN, AVERAGE, (float) average);
                     this.profile.setAttackBlockToTime(System.currentTimeMillis() + cancel);
                 }
             }
@@ -167,7 +181,8 @@ public final class AimStatisticsCheck implements PacketCheckHandler {
                     final float vl = ((Number) localCfg.get("addGlobalVl(zfactor)")).floatValue() / 10f;
                     final long cancel = ((Number) localCfg.get("hitCancelTimeMS(zfactor)")).longValue();
                     if (vl > 0 || cancel > 0) {
-                        this.profile.punish("Aim", "Factor", "[Statistics] Suspicious zFactor " + zFactorYaw, vl);
+                        this.profile.punish(AIM_IQR_FACTOR, "[Statistics] Suspicious zFactor " + zFactorYaw, vl);
+                        this.profile.flag(AIM_IQR_FACTOR, Z_FACTOR, this.buffer.get(0));
                         this.profile.setAttackBlockToTime(System.currentTimeMillis() + cancel);
                     }
                     this.buffer.set(0, vlLimit - 1f);
@@ -185,7 +200,8 @@ public final class AimStatisticsCheck implements PacketCheckHandler {
                     final float vl = ((Number) localCfg.get("addGlobalVl(improbable)")).floatValue() / 10f;
                     final long cancel = ((Number) localCfg.get("hitCancelTimeMS(improbable)")).longValue();
                     if (vl > 0 || cancel > 0) {
-                        this.profile.punish("Aim", "Statistics", "[Statistics] Improbable " + this.buffer.get(10), 3.0f);
+                        this.profile.punish(AIM_IQR_IMPOSSIBLE, "[Statistics] Improbable " + this.buffer.get(10), 3.0f);
+                        this.profile.flag(AIM_IQR_IMPOSSIBLE, BASIC, this.buffer.get(10));
                         this.profile.setAttackBlockToTime(System.currentTimeMillis() + cancel);
                     }
                     this.increaseBuffer(10, vlLimit - 2.0f);
