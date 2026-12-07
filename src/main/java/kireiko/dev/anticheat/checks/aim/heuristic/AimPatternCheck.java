@@ -1,6 +1,7 @@
 package kireiko.dev.anticheat.checks.aim.heuristic;
 
 import java.util.*;
+import kireiko.dev.anticheat.checks.CheckType;
 import kireiko.dev.anticheat.checks.aim.AimHeuristicCheck;
 import kireiko.dev.anticheat.core.data.ConfigLabel;
 import kireiko.dev.anticheat.core.events.RotationEvent;
@@ -70,7 +71,7 @@ public final class AimPatternCheck implements HeuristicComponent {
             if (filteredPatterns.size() > 3)  {
                 flagged = true;
                 if (buffer++ >= vlLimit) {
-                    profile.punish("Aim", "Suspicious patterns: " + filteredPatterns, addGlobalVl);
+                    profile.punish(CheckType.AIM_PATTERN, "Suspicious patterns: " + filteredPatterns, addGlobalVl);
                     profile.setAttackBlockToTime(System.currentTimeMillis() + blockTime);
                     buffer -= 1;
                 }
@@ -110,7 +111,7 @@ public final class AimPatternCheck implements HeuristicComponent {
                     if ((x > 1.0 || y > 1.0) && (x > 0.26 && y > 0.26)) {
                         flagged = true;
                         if (buffer++ >= vlLimit) {
-                            profile.punish("Aim", "Suspicious pattern: " + vec2f, addGlobalVl);
+                            profile.punish(CheckType.AIM_PATTERN, "Suspicious pattern: " + vec2f, addGlobalVl);
                             profile.setAttackBlockToTime(System.currentTimeMillis() + blockTime);
                             buffer -= 1f;
                         }

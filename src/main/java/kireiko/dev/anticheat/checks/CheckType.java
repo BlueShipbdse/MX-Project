@@ -31,7 +31,12 @@ public enum CheckType {
     AIM_CONSTANT_1("Aim Constant Type 1", "Ac1"),
     AIM_CONSTANT_2("Aim Constant Type 2", "Ac2"),
     AIM_CONSTANT_3("Aim Constant Type 3", "Ac3"),
-    AIM_INVALID("Aim Invalid Pitch", "aip"),
+    AIM_FACTOR("Aim Factor", "Af"),
+    AIM_INVALID("Aim Invalid Pitch", "Aip"),
+    AIM_INCONSISTENT_LOW("Aim Inconsistent Too Low", "Ail"),
+    AIM_INCONSISTENT_ZERO("Aim Inconsistent Zero", "Aiz"),
+    AIM_PATTERN("Aim Pattern", "Ap"),
+    AIM_SMOOTH("Aim Smooth", "As"),
 
     ;
     private final @NotNull String longName;

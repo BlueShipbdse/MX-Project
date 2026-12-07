@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import kireiko.dev.anticheat.checks.CheckType;
 import kireiko.dev.anticheat.checks.aim.AimHeuristicCheck;
 import kireiko.dev.anticheat.core.data.ConfigLabel;
 import kireiko.dev.anticheat.core.events.RotationEvent;
@@ -72,7 +73,8 @@ public final class AimFactorCheck implements HeuristicComponent {
                 buffer += localVl;
                 check.getProfile().debug("&7Factor analysis: " + Arrays.toString(stack.toArray()) + " (" + buffer + ")");
                 if (buffer >= bufferLimit) {
-                    check.getProfile().punish("Aim", "Factor analysis ("
+                    check.getProfile().punish(
+                            CheckType.AIM_FACTOR, "Factor analysis ("
                                     + centre + "/" + Simplification.scaleVal(stack.get(0) + stack.get(2), 2) + ")", vl);
                     buffer = bufferLimit - 1;
                 }

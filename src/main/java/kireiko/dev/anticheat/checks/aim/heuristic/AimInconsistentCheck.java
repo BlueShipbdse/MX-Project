@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import kireiko.dev.anticheat.checks.CheckType;
 import kireiko.dev.anticheat.checks.aim.AimHeuristicCheck;
 import kireiko.dev.anticheat.core.data.ConfigLabel;
 import kireiko.dev.anticheat.core.events.RotationEvent;
@@ -75,13 +76,14 @@ public final class AimInconsistentCheck implements HeuristicComponent {
                 check.getProfile().debug("&7Aim Inconsistent: " + outliersX + " "
                                 + outliersY + "; duplicates: " + duplicatesX + " " + duplicatesY);
                 if ((duplicatesSum <= 3 && outliersX < 10 && outliersY < 7) && buffer++ >= bufferLimit) {
-                    check.getProfile().punish("Aim", "Inconsistent rotations ("
+                    check.getProfile().punish(CheckType.AIM_INCONSISTENT_LOW, "Inconsistent rotations ("
                                     + outliersX + ", " + outliersY + ", duplicates: "
                                     + duplicatesSum + ") [Too low values]", addGlobalVl);
                     check.getProfile().setAttackBlockToTime(System.currentTimeMillis() + cancelTime);
                 } else if (((outliersX == 0 || outliersY == 0) && (outliersX > 1 || outliersY > 1)
                                 && duplicatesSum <= 3) && buffer++ >= bufferLimit) {
-                    check.getProfile().punish("Aim", "Inconsistent rotations ("
+                    check.getProfile().punish(
+                            CheckType.AIM_INCONSISTENT_ZERO, "Inconsistent rotations ("
                                     + outliersX + ", " + outliersY + ", duplicates: "
                                     + duplicatesSum + ") [Zero value]", addGlobalVl);
                     check.getProfile().setAttackBlockToTime(System.currentTimeMillis() + cancelTime);

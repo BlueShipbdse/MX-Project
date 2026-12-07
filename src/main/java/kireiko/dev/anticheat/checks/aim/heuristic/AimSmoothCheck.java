@@ -1,6 +1,7 @@
 package kireiko.dev.anticheat.checks.aim.heuristic;
 
 import java.util.*;
+import kireiko.dev.anticheat.checks.CheckType;
 import kireiko.dev.anticheat.checks.aim.AimHeuristicCheck;
 import kireiko.dev.anticheat.core.data.ConfigLabel;
 import kireiko.dev.anticheat.core.events.RotationEvent;
@@ -45,7 +46,7 @@ public final class AimSmoothCheck implements HeuristicComponent {
                     float prePrev = 999;
                     for (float f : jiff) {
                         if (f == 0.0 && prev == 0.0 && prePrev == 0) {
-                            profile.punish("Aim", "Invalid smoothing " + Arrays.toString(jiff.toArray()), getNumCfg("addGlobalVl") / 10);
+                            profile.punish(CheckType.AIM_SMOOTH, "Invalid smoothing " + Arrays.toString(jiff.toArray()), getNumCfg("addGlobalVl") / 10);
                             break;
                         }
                         prePrev = prev;

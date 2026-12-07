@@ -3,6 +3,7 @@ package kireiko.dev.anticheat.commands.subcommands;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import kireiko.dev.anticheat.MX;
+import kireiko.dev.anticheat.checks.CheckType;
 import kireiko.dev.anticheat.commands.MXSubCommand;
 import kireiko.dev.anticheat.core.data.PlayerContainer;
 import kireiko.dev.anticheat.core.player.PlayerProfile;
@@ -47,7 +48,7 @@ public final class PunishCommand extends MXSubCommand {
             sender.sendMessage("§cPlayer not found... Sorry!");
             return true;
         }
-        playerProfile.punish("Skill issue", "Punish (Staff)", 999.0f);
+        playerProfile.punish(CheckType.PLUGIN, "Punish (Staff)", 999.0f);
         sender.sendMessage("§aPunished " + playerProfile.getPlayer().getName() + "!");
         return true;
     }
