@@ -79,6 +79,10 @@ public class MX extends JavaPlugin {
         if (!databaseLocation.isEmpty() && !databaseUser.isEmpty() && !databasePassword.isEmpty()) {
             var dbConfig = new HikariConfig();
             try {
+                dbConfig.setJdbcUrl(databaseLocation);
+                dbConfig.setUsername(databaseUser);
+                dbConfig.setPassword(databasePassword);
+
                 database = new HikariDatabase(dbConfig);
                 checksService = new DatabaseServiceImpl(() -> new CheckRepository(database.getConnection()));
                 dashboardService = new DashboardService(() -> new DashboardRepository(database.getConnection()));
