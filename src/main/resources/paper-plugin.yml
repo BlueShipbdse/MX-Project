@@ -4,7 +4,7 @@ api-version: '1.21.1'
 author: pawsashatoy, Vagdedes, _The_Lord_, Loyisa, Dg32z, Bratif, ptrcall, yatwinkle, DanFM, Vladyaso, gamemax
 description: "A fork of the original MX-Project for Packet Events"
 main: kireiko.dev.anticheat.MX
-depend: [packetevents ]
+depend: [packetevents]
 commands:
   mx:
     description: "Main command"
