@@ -36,3 +36,10 @@ rotationsContainer: true
 
 # Does not allow players to climb walls using ghost blocks
 preventGhostBlockAbuse: true
+
+dbUrl: ""
+dbUser: ""
+dbPassword: ""
+
+dashboardUrl: ""
+dashboardStatsRouter: "player"

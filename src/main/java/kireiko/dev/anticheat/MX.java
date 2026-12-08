@@ -4,11 +4,15 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import com.zaxxer.hikari.HikariConfig;
+import java.net.http.HttpClient;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import kireiko.dev.anticheat.api.database.Database;
 import kireiko.dev.anticheat.api.database.HikariDatabase;
 import kireiko.dev.anticheat.api.repository.CheckRepository;
+import kireiko.dev.anticheat.api.repository.DashboardRepository;
+import kireiko.dev.anticheat.api.service.DashboardService;
 import kireiko.dev.anticheat.api.service.checks.ChecksService;
 import kireiko.dev.anticheat.api.service.checks.DatabaseServiceImpl;
 import kireiko.dev.anticheat.api.service.checks.FileServiceImpl;
@@ -43,6 +47,9 @@ public class MX extends JavaPlugin {
     private @Nullable Database database;
     @Getter
     private ChecksService checksService;
+    @Getter
+    private @Nullable DashboardService dashboardService = null;
+    private HttpClient httpClient;
 
     @Override
     public void onEnable() {
@@ -59,17 +66,22 @@ public class MX extends JavaPlugin {
             MXCommandHandler handler = new MXCommandHandler();
             pCommand.setExecutor(handler);
             pCommand.setTabCompleter(handler);
+            pCommand.setPermission(permission);
+            pCommand.setName(name);
+            pCommand.setAliases(List.of(command));
+            pCommand.setDescription("Main command");
         }
 
-        String databaseLocation = getConfig().getString("db-url", "");
-        String databaseUser = getConfig().getString("db-user", "");
-        String databasePassword = getConfig().getString("db-password", "");
+        String databaseLocation = getConfig().getString("dbUrl", "");
+        String databaseUser = getConfig().getString("dbUser", "");
+        String databasePassword = getConfig().getString("dbPassword", "");
 
         if (!databaseLocation.isEmpty() && !databaseUser.isEmpty() && !databasePassword.isEmpty()) {
             var dbConfig = new HikariConfig();
             try {
                 database = new HikariDatabase(dbConfig);
                 checksService = new DatabaseServiceImpl(() -> new CheckRepository(database.getConnection()));
+                dashboardService = new DashboardService(() -> new DashboardRepository(database.getConnection()));
             } catch (RuntimeException e) {
                 getSLF4JLogger().error("", e);
                 database = null;
@@ -80,8 +92,22 @@ public class MX extends JavaPlugin {
             initializeFileService();
         }
 
+        httpClient = HttpClient.newBuilder().build();
+
         getLogger().info("Launching ML (Kireiko Millennium 5)...");
         ClientML.run();
+    }
+
+    @Override
+    public void onDisable() {
+        AsyncScheduler.shutdown();
+        if (database != null) {
+            database.shutdown();
+            database = null;
+        }
+        if (httpClient != null) {
+            httpClient.close();
+        }
     }
 
     private void initializeFileService() {
@@ -125,15 +151,6 @@ public class MX extends JavaPlugin {
             }
 
             eventManager.registerListener(new OmniPacketListener(listeners));
-        }
-    }
-
-    @Override
-    public void onDisable() {
-        AsyncScheduler.shutdown();
-        if (database != null) {
-            database.shutdown();
-            database = null;
         }
     }
 }

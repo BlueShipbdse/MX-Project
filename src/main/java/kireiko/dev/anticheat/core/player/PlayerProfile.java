@@ -107,6 +107,7 @@ public final class PlayerProfile {
         if (vl >= 0) {
             if (vl > this.vl) vl = this.vl;
             this.vl -= vl;
+            if (vl <= 0) return;
             MX.getInstance().getChecksService().modifyVL(this, CheckType.PLUGIN, ChecksService.VLBehavior.SUBTRACT, vl);
         }
     }

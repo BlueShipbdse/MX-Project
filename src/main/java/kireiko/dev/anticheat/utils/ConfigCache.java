@@ -1,5 +1,7 @@
 package kireiko.dev.anticheat.utils;
 
+import java.net.URI;
+import javax.annotation.Nullable;
 import kireiko.dev.anticheat.MX;
 
 public final class ConfigCache {
@@ -16,7 +18,8 @@ public final class ConfigCache {
     public static boolean ROTATIONS_CONTAINER;
     public static boolean PREVENT_GHOST_BLOCK_ABUSE;
     public static int PREVENTION;
-
+    public static @Nullable URI DASHBOARD_URL = null;
+    public static String DASHBOARD_STATS_ROUTER = null;
 
     public static void loadConfig() {
         VL_LIMIT = MX.getInstance().getConfig().getDouble("vlLimit", 100);
@@ -31,5 +34,14 @@ public final class ConfigCache {
         LOG_IN_FILES = MX.getInstance().getConfig().getBoolean("logInFiles", true);
         ROTATIONS_CONTAINER = MX.getInstance().getConfig().getBoolean("rotationsContainer", true);
         PREVENT_GHOST_BLOCK_ABUSE = MX.getInstance().getConfig().getBoolean("preventGhostBlockAbuse", false);
+        try {
+            String dashboardUrlString = MX.getInstance().getConfig().getString("dashboardUrl");
+            if (dashboardUrlString != null) {
+                DASHBOARD_URL = URI.create(dashboardUrlString);
+            }
+        } catch (IllegalArgumentException e) {
+            MX.getInstance().getSLF4JLogger().error("Failed to load Dashboard URL, as it was not a valid URI.");
+        }
+        DASHBOARD_STATS_ROUTER = MX.getInstance().getConfig().getString("dashboardStatsRouter", "player");
     }
 }

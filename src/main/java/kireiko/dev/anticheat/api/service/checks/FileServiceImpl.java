@@ -12,7 +12,7 @@ public class FileServiceImpl implements ChecksService {
     public void addCheck(@NotNull PlayerProfile profile, @NotNull CheckType check, @NotNull MetricType metric, float value) {
         profile.getLogs().add("[" + MessageUtils.getDate() + "] "
                          + profile.getPlayer().getName()
-                         + " >> " + check + " / " + metric.getShortName() + ") [+" + value + "]");
+                         + " >> " + check + " / " + metric.getShortName() + ") [" + value + "]");
     }
 
     @Override
