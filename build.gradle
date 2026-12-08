@@ -27,6 +27,7 @@ dependencies {
     compileOnly("com.github.retrooper:packetevents-spigot:2.13.0")
     compileOnly("org.projectlombok:lombok:1.18.48")
 
+    implementation("org.postgresql:postgresql:42.7.15")
     implementation("com.zaxxer:HikariCP:7.1.0")
 
     paperweight.paperDevBundle("1.21.1-R0.1-SNAPSHOT")

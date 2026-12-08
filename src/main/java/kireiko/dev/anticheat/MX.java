@@ -44,7 +44,7 @@ public class MX extends JavaPlugin {
             permission = permissionHead + "admin";
     @Getter
     private static MX instance;
-    private @Nullable Database database;
+    private @Nullable Database database = null;
     @Getter
     private ChecksService checksService;
     @Getter
@@ -79,6 +79,7 @@ public class MX extends JavaPlugin {
         if (!databaseLocation.isEmpty() && !databaseUser.isEmpty() && !databasePassword.isEmpty()) {
             var dbConfig = new HikariConfig();
             try {
+                Class.forName("org.postgresql.Driver");
                 dbConfig.setJdbcUrl(databaseLocation);
                 dbConfig.setUsername(databaseUser);
                 dbConfig.setPassword(databasePassword);
@@ -86,9 +87,8 @@ public class MX extends JavaPlugin {
                 database = new HikariDatabase(dbConfig);
                 checksService = new DatabaseServiceImpl(() -> new CheckRepository(database.getConnection()));
                 dashboardService = new DashboardService(() -> new DashboardRepository(database.getConnection()));
-            } catch (RuntimeException e) {
+            } catch (Exception e) {
                 getSLF4JLogger().error("", e);
-                database = null;
                 initializeFileService();
             }
         }
