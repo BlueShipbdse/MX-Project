@@ -10,16 +10,16 @@ import java.util.Calendar;
 import java.util.UUID;
 import kireiko.dev.anticheat.api.data.DashboardData;
 import kireiko.dev.anticheat.api.data.DashboardSession;
-import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.postgresql.util.PGTimestamp;
 
-@RequiredArgsConstructor
-public class DashboardRepository {
-    private final @NotNull Connection connection;
+public class DashboardRepository extends AbstractRepository {
+    public DashboardRepository(@NotNull Connection connection) {
+        super(connection);
+    }
 
     public @NotNull DashboardData createDashboardSession(@NotNull UUID playerUUID) {
         return createDashboardSession(playerUUID, Instant.from(Instant.now()).plus(1, ChronoUnit.HOURS));

@@ -23,6 +23,7 @@ public class DatabaseServiceImpl implements ChecksService {
         } catch (SQLException e) {
             MX.getInstance().getSLF4JLogger().error("", e);
         }
+        repository.close();
     }
 
     @Override

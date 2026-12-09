@@ -5,15 +5,15 @@ import java.sql.SQLException;
 import java.util.UUID;
 import kireiko.dev.anticheat.checks.CheckType;
 import kireiko.dev.anticheat.checks.MetricType;
-import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * Stores the checks on players.
  */
-@RequiredArgsConstructor
-public class CheckRepository {
-    private final @NotNull Connection connection;
+public class CheckRepository extends AbstractRepository {
+    public CheckRepository(@NotNull Connection connection) {
+        super(connection);
+    }
 
     public boolean addCheck(@NotNull UUID playerUUID, @NotNull CheckType check, @NotNull MetricType metric, float value) throws SQLException {
         var statement = connection.prepareStatement("INSERT INTO CheckValue(PlayerId, CheckType, Metric, value) VALUES(?,?,?,?)");

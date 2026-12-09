@@ -3,6 +3,7 @@ package kireiko.dev.anticheat.core.data;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import kireiko.dev.anticheat.MX;
 import kireiko.dev.anticheat.core.AsyncScheduler;
 import kireiko.dev.anticheat.core.player.PlayerProfile;
 import kireiko.dev.anticheat.utils.LogUtils;
@@ -20,6 +21,7 @@ public final class PlayerContainer {
             PlayerProfile profile = new PlayerProfile(player);
             uuidPlayerProfileMap.put(player.getUniqueId(), profile);
             profile.initChecks(profile.getInstance());
+            MX.getInstance().getPlayerService();
         });
     }
 

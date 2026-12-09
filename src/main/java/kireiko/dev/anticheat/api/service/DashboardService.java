@@ -15,11 +15,15 @@ public class DashboardService {
 
     public @NotNull DashboardData createDashboardSession(@NotNull UUID playerUUID) {
         var repository = repositorySupplier.get();
-        return repository.createDashboardSession(playerUUID);
+        var result = repository.createDashboardSession(playerUUID);
+        repository.close();
+        return result;
     }
 
     public @Nullable DashboardSession getDashboardSession(@NotNull UUID playerUUID) {
         var repository = repositorySupplier.get();
-        return repository.getDashboardSession(playerUUID);
+        var result = repository.getDashboardSession(playerUUID);
+        repository.close();
+        return result;
     }
 }

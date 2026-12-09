@@ -1,5 +1,6 @@
 package kireiko.dev.anticheat.listeners;
 
+import kireiko.dev.anticheat.MX;
 import kireiko.dev.anticheat.core.data.PlayerContainer;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -10,6 +11,7 @@ public final class JoinQuitListener implements Listener {
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         PlayerContainer.init(event.getPlayer());
+        MX.getInstance().getPlayerService().addPlayer(event.getPlayer().getUniqueId(), event.getPlayer().getName());
     }
 
     @EventHandler

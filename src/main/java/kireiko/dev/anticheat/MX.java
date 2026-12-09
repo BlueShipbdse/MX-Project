@@ -12,7 +12,9 @@ import kireiko.dev.anticheat.api.database.Database;
 import kireiko.dev.anticheat.api.database.HikariDatabase;
 import kireiko.dev.anticheat.api.repository.CheckRepository;
 import kireiko.dev.anticheat.api.repository.DashboardRepository;
+import kireiko.dev.anticheat.api.repository.PlayerRepository;
 import kireiko.dev.anticheat.api.service.DashboardService;
+import kireiko.dev.anticheat.api.service.PlayerService;
 import kireiko.dev.anticheat.api.service.checks.ChecksService;
 import kireiko.dev.anticheat.api.service.checks.DatabaseServiceImpl;
 import kireiko.dev.anticheat.api.service.checks.FileServiceImpl;
@@ -47,6 +49,8 @@ public class MX extends JavaPlugin {
     @Getter
     private ChecksService checksService;
     @Getter
+    private PlayerService playerService = null;
+    @Getter
     private @Nullable DashboardService dashboardService = null;
     private HttpClient httpClient;
 
@@ -80,6 +84,7 @@ public class MX extends JavaPlugin {
                 database = new HikariDatabase(dbConfig);
                 checksService = new DatabaseServiceImpl(() -> new CheckRepository(database.getConnection()));
                 dashboardService = new DashboardService(() -> new DashboardRepository(database.getConnection()));
+                playerService = new PlayerService(() -> new PlayerRepository(database.getConnection()));
             } catch (Exception e) {
                 getSLF4JLogger().error("", e);
                 initializeFileService();
