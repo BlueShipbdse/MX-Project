@@ -17,7 +17,7 @@ public class CheckRepository {
 
     public boolean addCheck(@NotNull UUID playerUUID, @NotNull CheckType check, @NotNull MetricType metric, float value) throws SQLException {
         var statement = connection.prepareStatement("INSERT INTO CheckValue(PlayerId, CheckType, Metric, value) VALUES(?,?,?,?)");
-        statement.setString(1, playerUUID.toString());
+        statement.setObject(1, playerUUID);
         statement.setString(2, check.getShortName());
         statement.setString(3, metric.getShortName());
         statement.setFloat(4, value);
