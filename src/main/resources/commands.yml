@@ -1,0 +1,5 @@
+mx:
+  description: "Main command"
+  usage: "/mx"
+  permission: "mx.admin"
+  aliases: [ mx ]

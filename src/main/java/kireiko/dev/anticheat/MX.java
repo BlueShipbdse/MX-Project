@@ -4,9 +4,9 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import com.zaxxer.hikari.HikariConfig;
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.net.http.HttpClient;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import kireiko.dev.anticheat.api.database.Database;
 import kireiko.dev.anticheat.api.database.HikariDatabase;
@@ -29,7 +29,6 @@ import kireiko.dev.anticheat.utils.version.VersionUtil;
 import kireiko.dev.millennium.ml.ClientML;
 import lombok.Getter;
 import org.bukkit.Bukkit;
-import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,16 +60,10 @@ public class MX extends JavaPlugin {
 
         loadListeners();
         punishTimer();
-        PluginCommand pCommand = this.getCommand(command);
-        if (pCommand != null) {
-            MXCommandHandler handler = new MXCommandHandler();
-            pCommand.setExecutor(handler);
-            pCommand.setTabCompleter(handler);
-            pCommand.setPermission(permission);
-            pCommand.setName(name);
-            pCommand.setAliases(List.of(command));
-            pCommand.setDescription("Main command");
-        }
+        MXCommandHandler handler = new MXCommandHandler(permission);
+        getLifecycleManager().registerEventHandler(
+                LifecycleEvents.COMMANDS, (commandRegistrar) -> commandRegistrar.registrar().register("mx", handler)
+        );
 
         String databaseLocation = getConfig().getString("dbUrl", "");
         String databaseUser = getConfig().getString("dbUser", "");

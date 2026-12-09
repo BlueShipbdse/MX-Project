@@ -69,7 +69,7 @@ public class StatsCommand extends MXSubCommand {
         }
         var sessionData = service.createDashboardSession(sender instanceof Player pl ? pl.getUniqueId() : null);
 
-        String sessionLink = dashboardURL.resolve(ConfigCache.DASHBOARD_STATS_ROUTER).resolve("").resolve(targetUUID + "?uuid=" + sessionData.getPlayerUUID().toString() + "&sid=" + sessionData.getSessionId()).toString();
+        String sessionLink = dashboardURL.resolve(ConfigCache.DASHBOARD_STATS_ROUTER + "/" + targetUUID + "?uuid=" + sessionData.getPlayerUUID().toString() + "&sid=" + sessionData.getSessionId()).toString();
         sender.sendMessage(Component.text("Session created! You can connect with the following link: ", NamedTextColor.GOLD)
                    .append(Component.text(sessionLink, NamedTextColor.BLUE, TextDecoration.UNDERLINED.withState(true)
                                     .decoration())

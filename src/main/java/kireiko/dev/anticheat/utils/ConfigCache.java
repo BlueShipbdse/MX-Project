@@ -19,7 +19,7 @@ public final class ConfigCache {
     public static boolean PREVENT_GHOST_BLOCK_ABUSE;
     public static int PREVENTION;
     public static @Nullable URI DASHBOARD_URL = null;
-    public static String DASHBOARD_STATS_ROUTER = null;
+    public static String DASHBOARD_STATS_ROUTER;
 
     public static void loadConfig() {
         VL_LIMIT = MX.getInstance().getConfig().getDouble("vlLimit", 100);
