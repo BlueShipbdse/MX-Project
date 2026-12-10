@@ -1,0 +1,19 @@
+# This is a Gradle generated file for dependency locking.
+# Manual edits can break the build and are not advised.
+# This file is expected to be part of source control.
+com.fasterxml.jackson.core:jackson-annotations:2.17.2=classpath
+com.fasterxml.jackson.core:jackson-core:2.17.2=classpath
+com.fasterxml.jackson.core:jackson-databind:2.17.2=classpath
+com.fasterxml.jackson.module:jackson-module-kotlin:2.17.2=classpath
+com.fasterxml.jackson:jackson-bom:2.17.2=classpath
+io.freefair.gradle:lombok-plugin:9.5.0=classpath
+io.freefair.lombok:io.freefair.lombok.gradle.plugin:9.5.0=classpath
+io.papermc.paperweight.userdev:io.papermc.paperweight.userdev.gradle.plugin:2.0.0-beta.21=classpath
+io.papermc.paperweight:paperweight-userdev:2.0.0-beta.21=classpath
+org.jetbrains.kotlin:kotlin-reflect:1.7.22=classpath
+org.jetbrains.kotlin:kotlin-stdlib-common:1.7.22=classpath
+org.jetbrains.kotlin:kotlin-stdlib:1.7.22=classpath
+org.jetbrains:annotations:13.0=classpath
+xyz.jpenilla.run-paper:xyz.jpenilla.run-paper.gradle.plugin:2.3.1=classpath
+xyz.jpenilla:run-task:2.3.1=classpath
+empty=
