@@ -49,6 +49,9 @@ public final class PlayerContainer {
             if (profile.getPlayer().getName().equalsIgnoreCase(name)) {
                 return profile;
             }
+            if (profile.getPlayer().getUniqueId().toString().equals(name)) {
+                return profile;
+            }
         }
         return null;
     }
