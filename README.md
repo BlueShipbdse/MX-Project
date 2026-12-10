@@ -7,6 +7,8 @@
 
 > **Advanced entropy analysis powered by local Recurrent Neural Networks (RNN)**.
 
+This is a fork of [MX](https://github.com/kireikosasha/MX-Project/tree/master).
+
 MX is a free, open-source, **Zero-Dependency** Machine Learning anticheat for Minecraft (1.8 - 1.21). 
 Powered by powerful heuristic algorithms combined with machine learning on a self-written RNN (Millennium 5) basis.
 
@@ -86,5 +88,7 @@ MX is open-source under the **Unlicense**. You are free to fork, modify, sell, o
 <div align="center">
 
 **Created by Kireiko Oleksandr (pawsashatoy)**
+
+**Forked by BlueShipbdse**
 
 </div>
